@@ -352,6 +352,11 @@ go vet ./...
 golangci-lint run
 ```
 
+`make verify` runs the format check, vet, lint, tests and build. `make
+verify-full` also validates the protocol fixture and the example servers
+against their JSON schemas, as CI does. Both write `.verify/summary.md` with
+each step's log beside it.
+
 The tests parse the files in `examples/`, so the examples can't drift from the
 code.
 
