@@ -14,7 +14,8 @@ fetch `check-jsonschema` and the MCP Registry schema.
 | Task | Command |
 |---|---|
 | Is this change shippable? | `make verify` (format, vet, lint, test, build) |
-| Everything CI checks | `make verify-full` (adds the protocol and MCP Registry schema checks) |
+| What the CI test workflow checks | `make verify-full` (adds the protocol and MCP Registry schema checks) |
+| CI secret scan | `gitleaks git --redact --no-banner .` (not part of `make`) |
 | Tests only | `go test ./...` |
 | One test | `go test ./tools -run TestName` |
 | Build | `go build ./...` |
