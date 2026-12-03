@@ -16,8 +16,10 @@ person's machines a single shared answer to a few questions:
 - What is an agent called, so messages and logs about it line up?
 - How do records in separate systems point at each other?
 
-The answers live in one YAML file, the manifest, which every machine reads.
-The manifest holds no secrets: it names environment variables, and the
+Servers and services are described in one YAML file, the manifest, which
+every machine reads. Agent names come from `WORKPLACE_PROTOCOLS_AGENT`,
+repository ids from a git remote or path, and correlation references from
+the caller. The manifest holds no secrets: it names environment variables, and the
 values come from elsewhere.
 
 ## Who uses it
@@ -37,9 +39,9 @@ The module is public under the MIT license, so others can import it too.
 |---|---|---|
 | `discovery` | Loads the manifest from a path, `$WORKPLACE_PROTOCOLS_FILE` or `~/.workplace-protocols/`, or over SSH from a tailnet node tagged `tag:workplace`. Looks up `services` by name. | `discovery/discovery.go` |
 | `tools` | Parses the `toolchain` and `mcp` sections (each server is an MCP Registry `server.json`, schema `2025-12-11`, in YAML), validates them, resolves each server to an endpoint for this machine (by tag, OS, role, project), and renders Claude Code JSON and Codex TOML. | `tools/tools.go`, `tools/resolve.go`, `tools/render.go` |
-| `sources` | An MCP client over stdio or HTTP that calls only allowlisted tools, and only ones marked `readOnlyHint: true`. Servers that break the rules or can't be reached become blind spots; the rest keep working. | `sources/sources.go`, `sources/config.go` |
+| `sources` | An MCP client over stdio or HTTP that calls only allowlisted tools. By default each must be marked `readOnlyHint: true`; a source with `trust: "grants"` skips that check and the basis is recorded on each tool. Servers that break the rules or can't be reached become blind spots; the rest keep working. | `sources/sources.go`, `sources/config.go` |
 | `agentid` | Parses and normalizes agent, human and role addresses (`agent:scout`, `role:owner/acme`), reads `WORKPLACE_PROTOCOLS_AGENT`, and derives fixed-width ids and session ids. | `agentid/agentid.go` |
-| `repoid` | One id per repository regardless of SSH/HTTPS remote or clone path; `PathID` names one checkout on one machine. | `repoid/repoid.go` |
+| `repoid` | One id per repository regardless of SSH/HTTPS form or clone path, when clones share a remote; a repo with no remote is keyed by its path, so its id differs per clone; `PathID` names one checkout on one machine. | `repoid/repoid.go` |
 | `protocol` | Correlation ids (`correlationid`, `causationid`, `sessionid`) as CloudEvents attributes, each a `namespace:value` reference, with a JSON Schema. See [protocol.md](protocol.md). | `protocol/` |
 | `tailnet` | Parses `tailscale status --json` into nodes with names, tags and online state. | `tailnet/tailnet.go` |
 | `internal/idhash` | The 12-hex-char SHA-256 prefix shared by `agentid` and `repoid`. | `internal/idhash/idhash.go` |
@@ -51,7 +53,7 @@ The CLI, `cmd/workplace-protocols/main.go`, has four commands:
   the machine's role; `-values` writes environment variable values into the
   config in place of references.
 - `servers [-json]` lists the servers this machine gets and how it reaches
-  each, with the variables each still needs.
+  each. Only `-json` adds the variables each needs (`needs`, `claude_needs`).
 - `list -json` prints every `mcp` entry, including disabled ones.
 
 Examples in `examples/` are parsed by the tests, so they track the code.
@@ -62,8 +64,9 @@ Examples in `examples/` are parsed by the tests, so they track the code.
   `go build ./...`. Exit 0 means the change is shippable. It writes
   `.verify/summary.md` with a log per step.
 - `make verify-full` adds the schema checks CI runs: the protocol fixture
-  against `protocol/schema/v2/correlation.schema.json`, and the example
-  servers against the MCP Registry schema. It needs `uvx` and `yq`.
+  against `protocol/schema/v2/correlation.schema.json`, and the `server`
+  entries under `toolchain.tools` in the example manifest against the MCP
+  Registry schema. Entries under `mcp` are not schema-checked. It needs `uvx` and `yq`.
 
 CI (`.github/workflows/test.yml`) runs the same steps as `verify-full`;
 `secret-scan.yml` runs gitleaks.
