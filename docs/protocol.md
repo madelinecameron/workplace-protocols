@@ -46,6 +46,69 @@ survives decoding, re-encoding and conversion to CloudEvents attributes
 unchanged. All samples are ASCII; the 255- and 256-byte cases exercise the
 length limit. `protocol/compat_test.go` is the Go consumer.
 
+## Python and TypeScript clients
+
+`clients/python/workplace_protocols.py` and
+`clients/typescript/workplace_protocols.ts` are single-file, dependency-free
+copies of the Go checks. Copy or import the file directly; there is no package
+to install. Both pass the same 26 cases in `correlation_cases.json` as the Go
+package.
+
+| Go | Python | TypeScript |
+|---|---|---|
+| `ValidateRef` | `validate_ref` | `validateRef` |
+| `FromAttributes` | `from_attributes` | `fromAttributes` |
+| `Correlation.Attributes` | `Correlation.attributes` | `toAttributes` |
+| `NewWorkRef` | `new_work_ref` | `newWorkRef` |
+| `InheritOrNewWorkRef` | `inherit_or_new` | `inheritOrNew` |
+
+Parsing reads only `correlationid`, `causationid` and `sessionid` and ignores
+other keys; serializing writes only those keys and leaves out empty optional
+ones. A malformed reference raises `MalformedReferenceError`, whose `field`
+names the rejected attribute and whose message leaves out the value. A failure
+to generate a UUID raises `WorkRefGenerationError` instead.
+
+```python
+import workplace_protocols as wp
+
+c = wp.from_attributes(event_attrs)                 # carry an existing root
+root = wp.inherit_or_new(c.correlationid)           # returns it unchanged
+new = wp.inherit_or_new(None)                       # a new objective: work:<uuid>
+```
+
+```ts
+import { fromAttributes, inheritOrNew } from "./workplace_protocols.ts";
+
+const root = inheritOrNew(fromAttributes(attrs).correlationid);
+```
+
+The TypeScript file runs directly under Node 22.18 or newer, which strips the
+types.
+
+### When to reuse a root
+
+Pass the root you received to `inheritOrNew` / `inherit_or_new` /
+`InheritOrNewWorkRef`; it comes back unchanged, whether it is a `work:`,
+`mail:` or `operator:` reference. Pass nothing (an empty string in Go) only
+when you are deliberately starting a new objective. A malformed root is an
+error, not a reason to mint: fix or drop the input rather than starting a
+second root for the same work.
+
+### From the shell
+
+The Python file is also a command. It takes one explicit argument and reads
+nothing from the environment:
+
+```sh
+python3 clients/python/workplace_protocols.py new
+# work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47
+python3 clients/python/workplace_protocols.py check mail:thread/42
+# mail:thread/42
+```
+
+On success it prints only the reference. An invalid reference exits 1 with a
+message that does not repeat the input; a usage error exits 2.
+
 ## Using it with CloudEvents
 
 `Correlation.Attributes` returns the attributes to set on an event, and
@@ -68,7 +131,7 @@ object; it marshals to the same attribute names.
 | Message in a threaded mailbox | `mail:thread/<thread_id>` | `mail:message/<in_reply_to>` when replying |
 | Model call made while handling a message | the message's thread | the message |
 | Scheduled job | `<job>:run/<run_id>` | the step that triggered the call |
-| New shared objective with no existing root | `work:<uuid>` from `protocol.NewWorkRef`, minted once | the message or step that started it |
+| New shared objective with no existing root | `work:<uuid>` from `protocol.NewWorkRef` (or `InheritOrNewWorkRef("")`), minted once | the message or step that started it |
 
 The [work identity](#work-identity) section below walks through these cases
 as wire examples.

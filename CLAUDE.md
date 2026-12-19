@@ -6,7 +6,8 @@ package does.
 ## Set up
 
 Go 1.26 or newer (see `go.mod`). `make verify` also needs `golangci-lint` v2.
-`make verify-full` also needs `uvx` (from uv) and `yq`, and network access to
+`make verify-full` also needs `python3` (3.9+), Node 22.18 or newer (for
+TypeScript type stripping), `uvx` (from uv) and `yq`, and network access to
 fetch `check-jsonschema` and the MCP Registry schema.
 
 ## Build, test, run
@@ -14,9 +15,11 @@ fetch `check-jsonschema` and the MCP Registry schema.
 | Task | Command |
 |---|---|
 | Is this change shippable? | `make verify` (format, vet, lint, test, build) |
-| Everything CI checks | `make verify-full` (adds the protocol and MCP Registry schema checks) |
+| Everything CI checks | `make verify-full` (adds the Python and TypeScript client tests and the protocol and MCP Registry schema checks) |
 | Tests only | `go test ./...` |
 | One test | `go test ./tools -run TestName` |
+| Python client tests | `python3 -m unittest discover -s clients/python -p '*_test.py'` |
+| TypeScript client tests | `node --test clients/typescript/workplace_protocols.test.ts` |
 | Build | `go build ./...` |
 | Run the CLI | `go run ./cmd/workplace-protocols -f examples/workplace-protocols.yaml validate` |
 
