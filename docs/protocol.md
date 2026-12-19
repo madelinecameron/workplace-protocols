@@ -39,6 +39,7 @@ object; it marshals to the same attribute names.
 | Message in a threaded mailbox | `mail:thread/<thread_id>` | `mail:message/<in_reply_to>` when replying |
 | Model call made while handling a message | the message's thread | the message |
 | Scheduled job | `<job>:run/<run_id>` | the step that triggered the call |
+| New shared objective with no existing root | `work:<uuid>` from `protocol.NewWorkRef`, minted once | the message or step that started it |
 
 For tracing that crosses into OpenTelemetry, also set the CloudEvents
 [distributed tracing extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/distributed-tracing.md)
