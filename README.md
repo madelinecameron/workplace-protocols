@@ -27,6 +27,7 @@ Requires Go 1.26.
 | [`agentid`](#name-agents) | Canonical addresses for agents, people and roles: `agent:scout`, `human:alice`, `role:owner/acme`. |
 | [`repoid`](#name-repositories) | One id per repository, whether it was cloned over SSH or HTTPS, and wherever it lives. |
 | [`protocol`](docs/protocol.md) | Correlation ids for linking records across systems, as CloudEvents attributes. |
+| [`clients/python`, `clients/typescript`](docs/protocol.md#python-and-typescript-clients) | Dependency-free copies of the `protocol` correlation checks and work references for Python and TypeScript. |
 | `tailnet` | Parses `tailscale status --json` into nodes with names, tags and online state. The other packages use it. |
 
 You can use `agentid`, `repoid`, `protocol` and `sources` on their own.
@@ -353,7 +354,7 @@ golangci-lint run
 ```
 
 `make verify` runs the format check, vet, lint, tests and build. `make
-verify-full` also validates the protocol fixture and the example servers
+verify-full` also runs the Python and TypeScript client tests, validates the protocol fixture and the example servers
 against their JSON schemas, as CI does. Both write `.verify/summary.md` with
 each step's log beside it.
 

@@ -3,6 +3,7 @@ package protocol
 import (
 	"fmt"
 	"regexp"
+	"strings"
 	"testing"
 )
 
@@ -61,4 +62,49 @@ func ExampleNewWorkRef() {
 	reply := Correlation{CorrelationID: request.CorrelationID, CausationID: "mail:message/2"}
 	fmt.Println(request.Validate() == nil, reply.Validate() == nil, reply.CorrelationID == work)
 	// Output: true true true
+}
+
+func TestInheritOrNewWorkRef(t *testing.T) {
+	for _, root := range []string{"operator:482", "mail:thread/42", "work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"} {
+		got, err := InheritOrNewWorkRef(root)
+		if err != nil || got != root {
+			t.Fatalf("InheritOrNewWorkRef(%q) = %q, %v; want it unchanged", root, got, err)
+		}
+	}
+	a, errA := InheritOrNewWorkRef("")
+	b, errB := InheritOrNewWorkRef("")
+	if errA != nil || errB != nil || !workRefPattern.MatchString(a) || !workRefPattern.MatchString(b) || a == b {
+		t.Fatalf("InheritOrNewWorkRef(\"\") twice = %q, %v and %q, %v; want two distinct work refs", a, errA, b, errB)
+	}
+	for _, tc := range loadCompatCases(t) {
+		root := tc.Input["correlationid"]
+		if root == "" {
+			continue
+		}
+		got, err := InheritOrNewWorkRef(root)
+		if tc.Field == "correlationid" {
+			if err == nil || got != "" {
+				t.Errorf("%s: InheritOrNewWorkRef = %q, %v; want an error and no reference", tc.Name, got, err)
+			}
+		} else if err != nil || got != root {
+			t.Errorf("%s: InheritOrNewWorkRef = %q, %v; want %q", tc.Name, got, err, root)
+		}
+	}
+}
+
+// TestValidateRefCountsUTF8Bytes covers multibyte references, which the
+// ASCII-only fixture does not.
+func TestValidateRefCountsUTF8Bytes(t *testing.T) {
+	for _, tc := range []struct {
+		ref   string
+		valid bool
+	}{
+		{"work:" + strings.Repeat("é", 125), true},        // 255 bytes, 130 characters
+		{"work:" + strings.Repeat("é", 125) + "a", false}, // 256 bytes
+		{"work:" + strings.Repeat("€", 84), false},        // 257 bytes, 89 characters
+	} {
+		if err := ValidateRef(tc.ref); (err == nil) != tc.valid {
+			t.Errorf("ValidateRef(%d bytes) = %v, want valid=%v", len(tc.ref), err, tc.valid)
+		}
+	}
 }
