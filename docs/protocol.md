@@ -70,10 +70,138 @@ object; it marshals to the same attribute names.
 | Scheduled job | `<job>:run/<run_id>` | the step that triggered the call |
 | New shared objective with no existing root | `work:<uuid>` from `protocol.NewWorkRef`, minted once | the message or step that started it |
 
+The [work identity](#work-identity) section below walks through these cases
+as wire examples.
+
 For tracing that crosses into OpenTelemetry, also set the CloudEvents
 [distributed tracing extension](https://github.com/cloudevents/spec/blob/main/cloudevents/extensions/distributed-tracing.md)
 (`traceparent`). Correlation is the business workflow; `traceparent` is the
 span tree. They can coexist on one event.
+
+## Work identity
+
+One objective keeps one root for its whole life. A handoff adds no new
+identifier: it reuses the root and names its immediate cause. The three
+attributes answer three questions ([`types.go`](../protocol/types.go)):
+
+| Attribute | Question | Value |
+|---|---|---|
+| `correlationid` | Which objective is this part of? | The stable root of the objective. It never changes while the objective lives. |
+| `causationid` | What record produced this one? | The immediate prior record, when it is known. Leave it out otherwise. |
+| `sessionid` | Which run is handling it? | The current agent run, when one is available. |
+
+### The root is required only when the object is present
+
+A correlation object must carry its root. [`Validate`](../protocol/validate.go)
+and the [v2 schema](../protocol/schema/v2/correlation.schema.json) both reject
+this, because `correlationid` is missing:
+
+```json
+{"causationid": "mail:message/7"}
+```
+
+An ordinary message does not need a correlation object at all. This
+CloudEvent carries no correlation attributes and is delivered as usual:
+
+```json
+{
+  "specversion": "1.0",
+  "type": "mail.message.sent",
+  "source": "mail",
+  "id": "message-9"
+}
+```
+
+`FromAttributes` returns an error for attributes with no `correlationid`, so
+call it only when the event has one.
+
+### A new objective
+
+A request that starts a new objective with no existing root mints one
+`work:<uuid>` with `protocol.NewWorkRef` and carries it from then on. The
+message that asked for the work is the cause:
+
+```json
+{
+  "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47",
+  "causationid": "mail:message/101",
+  "sessionid": "session:a1b2c3d4"
+}
+```
+
+### A handoff to another session
+
+When the work passes to another session, the root stays. Only the immediate
+cause and the session change:
+
+```json
+{
+  "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47",
+  "causationid": "mail:message/102",
+  "sessionid": "session:e5f6a7b8"
+}
+```
+
+### An unrelated request in the same session
+
+A session can handle more than one objective. An unrelated request gets its
+own root even though `sessionid` is the same:
+
+```json
+{
+  "correlationid": "work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63",
+  "causationid": "mail:message/103",
+  "sessionid": "session:e5f6a7b8"
+}
+```
+
+### Existing roots
+
+If the system that started the objective already has an id for it, that id
+is the root; do not mint a `work:` reference beside it. A mail thread and an
+Operator problem are both legitimate roots:
+
+```json
+{"correlationid": "mail:thread/42", "causationid": "mail:message/7"}
+```
+
+```json
+{"correlationid": "operator:482", "sessionid": "session:a1b2c3d4"}
+```
+
+Operator numbers each attempt at a problem as an action, such as
+`operator:482/2`. That action id stays inside Operator, and records about the
+problem keep `operator:482` as their root.
+
+### One issue, several objectives
+
+An issue can be relevant to several independent objectives. Link it from each
+one, as the immediate cause where an issue event started the step, and leave
+each root as it is:
+
+```json
+{"correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47", "causationid": "github:example/app#7"}
+```
+
+```json
+{"correlationid": "operator:482", "causationid": "github:example/app#7"}
+```
+
+The issue does not become the root of either objective. Likewise a launch id,
+a trace id (`traceparent`) or a ticket number links to an objective; it does
+not replace or start a root.
+
+### Statuses, retries and resumes
+
+A status update, a retry or a resumed run belongs to the same objective, so it
+keeps the known root. A retry or resume names its own immediate cause and, if
+it runs in a new session, its own `sessionid`.
+
+### Missing joins
+
+When a record arrives without a correlation, or its cause is unknown, deliver
+it as usual. Do not block it, and do not guess a root or a `causationid` to
+fill the gap. Leave the unknown attribute out.
 
 ## What it is not
 
