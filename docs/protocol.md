@@ -266,10 +266,37 @@ When a record arrives without a correlation, or its cause is unknown, deliver
 it as usual. Do not block it, and do not guess a root or a `causationid` to
 fill the gap. Leave the unknown attribute out.
 
-## Outcomes
+## Measuring outcomes
 
 How a report reads the outcome of correlated work from several services,
 without adding fields or identifiers, is in [outcomes.md](outcomes.md).
+
+The opt-in [`protocol/outcome`](../protocol/outcome/outcome.go) package
+reduces source observations into one state per unit, so a retried delivery or
+a later correction does not change what a report counts. `outcome.Reduce`
+takes a slice of `Observation` and a `Window` and returns a `Summary` with
+sorted units, counts per state and separate counts for unkeyed, late,
+out-of-window, duplicate, invalid, unlinked and conflicting data. See the
+runnable example in
+[`example_test.go`](../protocol/outcome/example_test.go).
+
+- **Grain.** `NativeRef` is the unit you count: the original attempt and
+  target when counting release attempts, the promise when measuring a promise.
+  Reduce never joins units across grains. A unit keeps every valid distinct
+  `correlationid` it was seen with, unchanged.
+- **Latest wins.** The observation with the latest `OccurredAt` (else
+  `ObservedAt`) decides the state. Observations that tie on time but disagree
+  give `unknown` with the `conflict` reason.
+- **Unknown.** An unsupported state, a malformed time, or `succeeded` without
+  an `EvidenceRef` becomes `unknown` with a fixed reason.
+- **Window.** `Start` and `End` select observations by source time,
+  `[Start, End)` in UTC. `AsOf` drops observations received after it.
+- **Empty versus zero.** `Summary.Measured` is false when no unit was
+  measured, and `Summary.Rate` then reports `ok == false`.
+
+You decide which sources are authoritative and whether their evidence is
+current; Reduce only reads its arguments. Use `State` and `Reason` values as
+metric labels, never unit fields such as refs or roots.
 
 ## What it is not
 
