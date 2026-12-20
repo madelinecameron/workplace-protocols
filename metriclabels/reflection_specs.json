@@ -1,0 +1,28 @@
+[
+  {
+    "name": "email_reply_compare_total",
+    "type": "counter",
+    "labels": {
+      "result": ["same", "different", "behind", "failed"]
+    },
+    "max_series": 4
+  },
+  {
+    "name": "capture_age_open_seconds",
+    "type": "histogram",
+    "labels": {
+      "source": ["todoist"]
+    },
+    "buckets": ["60", "300", "3600", "21600", "86400", "604800", "+Inf"],
+    "max_series": 9
+  },
+  {
+    "name": "mailbox_work_lookup_total",
+    "type": "counter",
+    "labels": {
+      "mode": ["correlation", "work_ref", "thread", "session"],
+      "result": ["hit", "miss", "ambiguous", "error"]
+    },
+    "max_series": 16
+  }
+]

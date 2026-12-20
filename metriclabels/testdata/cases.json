@@ -1,0 +1,515 @@
+{
+  "cases": [
+    {
+      "name": "no_samples_reference_specs_clean",
+      "samples": [],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "capture_age_open_seconds", "declared": 9, "max_series": 9, "emitted": 0, "producers": 0},
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 0, "producers": 0},
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 16, "emitted": 0, "producers": 0}
+      ]
+    },
+    {
+      "name": "email_every_result",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "different"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "behind"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "failed"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 4, "producers": 1}
+      ]
+    },
+    {
+      "name": "email_repeated_timestamp_counts_once",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}, "timestamp": 1766200000000},
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}, "timestamp": 1766200000000},
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}, "timestamp": 1766200060000}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 1, "producers": 1}
+      ]
+    },
+    {
+      "name": "label_order_counts_once",
+      "samples": [
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"result": "hit", "mode": "thread"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 16, "emitted": 1, "producers": 1}
+      ]
+    },
+    {
+      "name": "mailbox_four_modes_times_four_results_at_cap",
+      "samples": [
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "miss"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "ambiguous"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "error"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "miss"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "ambiguous"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "error"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "miss"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "ambiguous"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "error"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "miss"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "ambiguous"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "error"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 16, "emitted": 16, "producers": 1}
+      ]
+    },
+    {
+      "name": "mailbox_two_producers_each_at_cap",
+      "samples": [
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "hit", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "miss", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "ambiguous", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "error", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "hit", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "miss", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "ambiguous", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "error", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "hit", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "miss", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "ambiguous", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "error", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "hit", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "miss", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "ambiguous", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "error", "job": "mailbox", "instance": "a:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "hit", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "miss", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "ambiguous", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "error", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "hit", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "miss", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "ambiguous", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "work_ref", "result": "error", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "hit", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "miss", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "ambiguous", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread", "result": "error", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "hit", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "miss", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "ambiguous", "job": "mailbox", "instance": "b:9100"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "session", "result": "error", "job": "mailbox", "instance": "b:9100"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 16, "emitted": 16, "producers": 2}
+      ]
+    },
+    {
+      "name": "fresh_finite_labels_at_cap",
+      "specs": [
+        {"name": "mailbox_work_lookup_total", "type": "counter", "labels": {"mode": ["correlation", "work_ref", "thread", "session"], "result": ["hit", "miss", "ambiguous", "error"]}, "max_series": 3}
+      ],
+      "samples": [
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "miss"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "ambiguous"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 3, "emitted": 3, "producers": 1}
+      ]
+    },
+    {
+      "name": "one_series_beyond_cap",
+      "specs": [
+        {"name": "mailbox_work_lookup_total", "type": "counter", "labels": {"mode": ["correlation", "work_ref", "thread", "session"], "result": ["hit", "miss", "ambiguous", "error"]}, "max_series": 3}
+      ],
+      "samples": [
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "hit"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "miss"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "ambiguous"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "correlation", "result": "error"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "series_cap", "family": "mailbox_work_lookup_total", "count": 1}
+      ],
+      "families": [
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 3, "emitted": 4, "producers": 1}
+      ]
+    },
+    {
+      "name": "scrape_labels_are_not_emitter_labels",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "job": "reflection", "instance": "10.0.0.5:9100", "machine": "dev", "exported_job": "cron"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 1, "producers": 1}
+      ]
+    },
+    {
+      "name": "missing_label",
+      "samples": [
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "thread"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "missing_label", "family": "mailbox_work_lookup_total", "label": "result", "count": 1}
+      ],
+      "families": [
+        {"family": "mailbox_work_lookup_total", "declared": 16, "max_series": 16, "emitted": 0, "producers": 0}
+      ]
+    },
+    {
+      "name": "unexpected_label",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "reason": "timeout"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unknown_label", "family": "email_reply_compare_total", "count": 1}
+      ],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 0, "producers": 0}
+      ]
+    },
+    {
+      "name": "unexpected_enum_value",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "timeout"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "fuzzy", "result": "hit"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unexpected_value", "family": "email_reply_compare_total", "label": "result", "count": 1},
+        {"rule": "unexpected_value", "family": "mailbox_work_lookup_total", "label": "mode", "count": 1}
+      ]
+    },
+    {
+      "name": "synthetic_email_url_uuid_values_rejected",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "someone@example.invalid"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "https://example.invalid/issues/31"}},
+        {"family": "mailbox_work_lookup_total", "labels": {"mode": "3f2b8a9e-6c1d-4e7a-9b0f-2d5c8e1a7b44", "result": "hit"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unexpected_value", "family": "email_reply_compare_total", "label": "result", "count": 2},
+        {"rule": "unexpected_value", "family": "mailbox_work_lookup_total", "label": "mode", "count": 1}
+      ],
+      "secrets": [
+        "someone@example.invalid",
+        "https://example.invalid/issues/31",
+        "3f2b8a9e-6c1d-4e7a-9b0f-2d5c8e1a7b44"
+      ]
+    },
+    {
+      "name": "forbidden_identifier_and_content_labels",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "account_email": "someone@example.invalid"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "Issue-URL": "https://example.invalid/issues/31"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "traceId": "0af7651916cd43dd8448eb211c80319c"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "correlationid": "work:3f2b8a9e-6c1d-4e7a-9b0f-2d5c8e1a7b44"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "work_ref": "mail:thread/42"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "run_id": "run-8812"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "message_id": "<a1@example.invalid>"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "thread": "Re: quarterly plan"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "prompt": "summarize my inbox"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "query": "from:someone"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "path": "/home/someone/notes/plan.md"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "note_title": "Plan for Q1"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "memory_id": "mem-77"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "commitment_id": "cmt-12"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "session": "s-1"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "accountemail", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "commitmentid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "correlationid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "issueurl", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "memoryid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "messageid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "notetitle", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "path", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "prompt", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "query", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "runid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "session", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "thread", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "traceid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "workref", "count": 1}
+      ],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 0, "producers": 0}
+      ],
+      "secrets": [
+        "someone@example.invalid",
+        "https://example.invalid/issues/31",
+        "0af7651916cd43dd8448eb211c80319c",
+        "3f2b8a9e",
+        "mail:thread/42",
+        "run-8812",
+        "quarterly plan",
+        "summarize my inbox",
+        "from:someone",
+        "/home/someone",
+        "Plan for Q1",
+        "mem-77",
+        "cmt-12"
+      ]
+    },
+    {
+      "name": "mixed_case_id_spellings",
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "SessionID": "s-1"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "Session_Id": "s-1"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "session-id": "s-1"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "SESSIONID": "s-1"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "CorrelationId": "work:x"}},
+        {"family": "email_reply_compare_total", "labels": {"result": "same", "Trace.ID": "t"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "correlationid", "count": 1},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "sessionid", "count": 4},
+        {"rule": "forbidden_label", "family": "email_reply_compare_total", "label": "traceid", "count": 1}
+      ]
+    },
+    {
+      "name": "histogram_decimal_and_inf_bounds",
+      "samples": [
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "60"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "3600.0"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "3600"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "+Inf"}},
+        {"family": "capture_age_open_seconds_sum", "labels": {"source": "todoist"}},
+        {"family": "capture_age_open_seconds_count", "labels": {"source": "todoist"}},
+        {"family": "capture_age_open_seconds_bucket", "labels": {"le": "+Inf", "source": "todoist"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "capture_age_open_seconds", "declared": 9, "max_series": 9, "emitted": 5, "producers": 1}
+      ]
+    },
+    {
+      "name": "histogram_full_series_at_cap",
+      "samples": [
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "60"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "300"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "3600"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "21600"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "86400"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "604800"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "+Inf"}},
+        {"family": "capture_age_open_seconds", "type": "sum", "labels": {"source": "todoist"}},
+        {"family": "capture_age_open_seconds", "type": "count", "labels": {"source": "todoist"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "capture_age_open_seconds", "declared": 9, "max_series": 9, "emitted": 9, "producers": 1}
+      ]
+    },
+    {
+      "name": "histogram_bad_bounds_and_labels",
+      "samples": [
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "3600.5"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist", "le": "Inf+"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "todoist"}},
+        {"family": "capture_age_open_seconds", "type": "sum", "labels": {"source": "todoist", "le": "60"}},
+        {"family": "capture_age_open_seconds", "type": "bucket", "labels": {"source": "obsidian", "le": "60"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "missing_label", "family": "capture_age_open_seconds", "label": "le", "count": 1},
+        {"rule": "unexpected_bucket", "family": "capture_age_open_seconds", "label": "le", "count": 2},
+        {"rule": "unexpected_value", "family": "capture_age_open_seconds", "label": "source", "count": 1},
+        {"rule": "unknown_label", "family": "capture_age_open_seconds", "label": "le", "count": 1}
+      ],
+      "families": [
+        {"family": "capture_age_open_seconds", "declared": 9, "max_series": 9, "emitted": 0, "producers": 0}
+      ]
+    },
+    {
+      "name": "custom_decimal_buckets",
+      "specs": [
+        {"name": "lookup_seconds", "type": "histogram", "buckets": ["0.25", "0.5", "+Inf"], "max_series": 5}
+      ],
+      "samples": [
+        {"family": "lookup_seconds", "type": "bucket", "labels": {"le": "0.25"}},
+        {"family": "lookup_seconds", "type": "bucket", "labels": {"le": "0.5"}},
+        {"family": "lookup_seconds", "type": "bucket", "labels": {"le": "+Inf"}},
+        {"family": "lookup_seconds", "type": "bucket", "labels": {"le": "0.3"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unexpected_bucket", "family": "lookup_seconds", "label": "le", "count": 1}
+      ],
+      "families": [
+        {"family": "lookup_seconds", "declared": 5, "max_series": 5, "emitted": 3, "producers": 1}
+      ]
+    },
+    {
+      "name": "invalid_sample_type",
+      "samples": [
+        {"family": "email_reply_compare_total", "type": "bucket", "labels": {"result": "same"}},
+        {"family": "capture_age_open_seconds", "labels": {"source": "todoist"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "invalid_sample_type", "family": "capture_age_open_seconds", "count": 1},
+        {"rule": "invalid_sample_type", "family": "email_reply_compare_total", "count": 1}
+      ]
+    },
+    {
+      "name": "explicit_account_slot_allowed",
+      "specs": [
+        {"name": "email_reply_compare_total", "type": "counter", "labels": {"account": ["slot1", "slot2"], "result": ["same", "different", "behind", "failed"]}, "max_series": 8}
+      ],
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"account": "slot1", "result": "same"}},
+        {"family": "email_reply_compare_total", "labels": {"account": "slot2", "result": "failed"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 8, "max_series": 8, "emitted": 2, "producers": 1}
+      ]
+    },
+    {
+      "name": "unsupported_family_not_clean",
+      "samples": [
+        {"family": "unknown_total", "labels": {}},
+        {"family": "email_reply_compare", "labels": {"result": "same"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unsupported_family", "count": 2}
+      ]
+    },
+    {
+      "name": "empty_spec_list_reports_samples",
+      "specs": [],
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unsupported_family", "count": 1}
+      ]
+    },
+    {
+      "name": "empty_declaration",
+      "specs": [
+        {}
+      ],
+      "samples": [],
+      "clean": false,
+      "findings": [
+        {"rule": "unsupported_spec", "count": 1}
+      ]
+    },
+    {
+      "name": "invalid_declarations",
+      "specs": [
+        {"name": "no_type_total", "labels": {"result": ["ok"]}, "max_series": 1},
+        {"name": "zero_cap_total", "type": "counter", "max_series": 0},
+        {"name": "bad name", "type": "counter", "max_series": 1},
+        {"name": "forbidden_opt_in_total", "type": "counter", "labels": {"Session_ID": ["a"]}, "max_series": 1},
+        {"name": "scrape_label_total", "type": "counter", "labels": {"instance": ["a"]}, "max_series": 1},
+        {"name": "empty_allowlist_total", "type": "counter", "labels": {"result": []}, "max_series": 1},
+        {"name": "free_text_value_total", "type": "counter", "labels": {"result": ["looks fine"]}, "max_series": 1},
+        {"name": "email_value_total", "type": "counter", "labels": {"result": ["a@example.invalid"]}, "max_series": 1},
+        {"name": "repeated_value_total", "type": "counter", "labels": {"result": ["ok", "ok"]}, "max_series": 2},
+        {"name": "no_inf_seconds", "type": "histogram", "buckets": ["1", "2"], "max_series": 4},
+        {"name": "unordered_seconds", "type": "histogram", "buckets": ["2", "1", "+Inf"], "max_series": 5},
+        {"name": "nan_seconds", "type": "histogram", "buckets": ["NaN", "+Inf"], "max_series": 4},
+        {"name": "counter_buckets_total", "type": "counter", "buckets": ["1", "+Inf"], "max_series": 1}
+      ],
+      "samples": [
+        {"family": "forbidden_opt_in_total", "labels": {"Session_ID": "a"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unsupported_spec", "count": 1},
+        {"rule": "unsupported_spec", "family": "counter_buckets_total", "count": 1},
+        {"rule": "unsupported_spec", "family": "email_value_total", "label": "result", "count": 1},
+        {"rule": "unsupported_spec", "family": "empty_allowlist_total", "label": "result", "count": 1},
+        {"rule": "unsupported_family", "family": "forbidden_opt_in_total", "count": 1},
+        {"rule": "unsupported_spec", "family": "forbidden_opt_in_total", "label": "sessionid", "count": 1},
+        {"rule": "unsupported_spec", "family": "free_text_value_total", "label": "result", "count": 1},
+        {"rule": "unsupported_spec", "family": "nan_seconds", "label": "le", "count": 1},
+        {"rule": "unsupported_spec", "family": "no_inf_seconds", "label": "le", "count": 1},
+        {"rule": "unsupported_spec", "family": "no_type_total", "count": 1},
+        {"rule": "unsupported_spec", "family": "repeated_value_total", "label": "result", "count": 1},
+        {"rule": "unsupported_spec", "family": "scrape_label_total", "label": "instance", "count": 1},
+        {"rule": "unsupported_spec", "family": "unordered_seconds", "label": "le", "count": 1},
+        {"rule": "unsupported_spec", "family": "zero_cap_total", "count": 1}
+      ],
+      "secrets": [
+        "a@example.invalid",
+        "looks fine"
+      ]
+    },
+    {
+      "name": "identical_duplicate_declarations_merge",
+      "specs": [
+        {"name": "email_reply_compare_total", "type": "counter", "labels": {"result": ["same", "different", "behind", "failed"]}, "max_series": 4},
+        {"name": "email_reply_compare_total", "type": "counter", "labels": {"result": ["failed", "behind", "different", "same"]}, "max_series": 4}
+      ],
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}}
+      ],
+      "clean": true,
+      "findings": [],
+      "families": [
+        {"family": "email_reply_compare_total", "declared": 4, "max_series": 4, "emitted": 1, "producers": 1}
+      ]
+    },
+    {
+      "name": "incompatible_duplicate_declarations",
+      "specs": [
+        {"name": "email_reply_compare_total", "type": "counter", "labels": {"result": ["same", "different", "behind", "failed"]}, "max_series": 4},
+        {"name": "email_reply_compare_total", "type": "counter", "labels": {"result": ["same", "different"]}, "max_series": 4}
+      ],
+      "samples": [
+        {"family": "email_reply_compare_total", "labels": {"result": "same"}}
+      ],
+      "clean": false,
+      "findings": [
+        {"rule": "unsupported_family", "family": "email_reply_compare_total", "count": 1},
+        {"rule": "unsupported_spec", "family": "email_reply_compare_total", "count": 1}
+      ]
+    },
+    {
+      "name": "declared_product_overflow",
+      "specs": [
+        {"name": "wide_total", "type": "counter", "labels": {"d00": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d01": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d02": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d03": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d04": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d05": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d06": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d07": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d08": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d09": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d10": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d11": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d12": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d13": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d14": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d15": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d16": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d17": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d18": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], "d19": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]}, "max_series": 10}
+      ],
+      "samples": [],
+      "clean": false,
+      "findings": [
+        {"rule": "unsupported_spec", "family": "wide_total", "count": 1}
+      ]
+    }
+  ]
+}
