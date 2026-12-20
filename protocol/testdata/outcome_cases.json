@@ -1,0 +1,206 @@
+{
+  "description": "Outcome and evidence examples for docs/outcomes.md. Each case lists observations in arrival order and the expected reading of each unit (source, native_ref): its outcome, its roots and how many distinct observations it has. stale_before is an optional freshness cutoff. A case with a cohort also gives the expected daily cohort counts. malformed holds observations a reader rejects because a required projection field is missing or malformed. Legacy records without correlation, and records whose optional correlation is malformed, are admissible cases with no root. measurements are before/after comparisons of the succeeded share. All references are disposable examples.",
+  "version": "2",
+  "cases": [
+    {
+      "name": "six_outcomes",
+      "covers": ["proposed", "pending", "succeeded", "failed", "cancelled", "unknown"],
+      "observations": [
+        {"source": "mail", "native_ref": "mail:message/201", "native_state": "offered", "outcome": "proposed", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "mail:message/201", "correlationid": "mail:thread/200"},
+        {"source": "github", "native_ref": "github:example/app#11", "native_state": "open", "outcome": "pending", "observed_at": "2026-12-02T09:05:00Z", "evidence_ref": "github:example/app#11/comment/1", "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"},
+        {"source": "deploy", "native_ref": "deploy:12", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T10:00:00Z", "occurred_at": "2026-12-02T09:50:00Z", "evidence_ref": "deploy:12/watch", "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"},
+        {"source": "hermes", "native_ref": "hermes:run/77", "native_state": "failed", "outcome": "failed", "observed_at": "2026-12-02T10:10:00Z", "evidence_ref": "hermes:run/77/log", "correlationid": "operator:482", "sessionid": "session:a1b2c3d4"},
+        {"source": "operator", "native_ref": "operator:482/3", "native_state": "cancelled", "outcome": "cancelled", "observed_at": "2026-12-02T10:20:00Z", "evidence_ref": "operator:482/3", "correlationid": "operator:482"},
+        {"source": "hermes", "native_ref": "hermes:run/78", "native_state": "unreadable", "outcome": "unknown", "observed_at": "2026-12-02T10:30:00Z", "evidence_ref": "hermes:run/78", "correlationid": "operator:482"}
+      ],
+      "expected": [
+        {"source": "mail", "native_ref": "mail:message/201", "outcome": "proposed", "roots": ["mail:thread/200"], "evidence": 1},
+        {"source": "github", "native_ref": "github:example/app#11", "outcome": "pending", "roots": ["work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"], "evidence": 1},
+        {"source": "deploy", "native_ref": "deploy:12", "outcome": "succeeded", "roots": ["work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"], "evidence": 1},
+        {"source": "hermes", "native_ref": "hermes:run/77", "outcome": "failed", "roots": ["operator:482"], "evidence": 1},
+        {"source": "operator", "native_ref": "operator:482/3", "outcome": "cancelled", "roots": ["operator:482"], "evidence": 1},
+        {"source": "hermes", "native_ref": "hermes:run/78", "outcome": "unknown", "roots": ["operator:482"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "retry_keeps_failed_attempt",
+      "covers": ["retry"],
+      "observations": [
+        {"source": "hermes", "native_ref": "hermes:run/90", "native_state": "failed", "outcome": "failed", "observed_at": "2026-12-02T11:00:00Z", "evidence_ref": "hermes:run/90/log", "correlationid": "operator:483", "causationid": "operator:483/1"},
+        {"source": "hermes", "native_ref": "hermes:run/91", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T11:30:00Z", "evidence_ref": "hermes:run/91/log", "correlationid": "operator:483", "causationid": "hermes:run/90"}
+      ],
+      "expected": [
+        {"source": "hermes", "native_ref": "hermes:run/90", "outcome": "failed", "roots": ["operator:483"], "evidence": 1},
+        {"source": "hermes", "native_ref": "hermes:run/91", "outcome": "succeeded", "roots": ["operator:483"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "two_promises_one_request",
+      "covers": ["two_promises"],
+      "observations": [
+        {"source": "github", "native_ref": "github:example/app#21", "native_state": "closed", "outcome": "succeeded", "observed_at": "2026-12-02T12:00:00Z", "evidence_ref": "github:example/app#21/comment/4", "correlationid": "work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63", "causationid": "mail:message/103"},
+        {"source": "github", "native_ref": "github:example/app#22", "native_state": "open", "outcome": "pending", "observed_at": "2026-12-02T12:00:00Z", "evidence_ref": "github:example/app#22/comment/1", "correlationid": "work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63", "causationid": "mail:message/103"}
+      ],
+      "expected": [
+        {"source": "github", "native_ref": "github:example/app#21", "outcome": "succeeded", "roots": ["work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63"], "evidence": 1},
+        {"source": "github", "native_ref": "github:example/app#22", "outcome": "pending", "roots": ["work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "shared_deployment_many_to_many",
+      "covers": ["many_to_many"],
+      "observations": [
+        {"source": "deploy", "native_ref": "deploy:14", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T13:00:00Z", "evidence_ref": "deploy:14/watch", "correlationid": "work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63", "causationid": "github:example/app#21"},
+        {"source": "deploy", "native_ref": "deploy:14", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T13:00:00Z", "evidence_ref": "deploy:14/watch", "correlationid": "operator:483", "causationid": "hermes:run/91"},
+        {"source": "github", "native_ref": "github:example/app#22", "native_state": "open", "outcome": "pending", "observed_at": "2026-12-02T13:05:00Z", "evidence_ref": "github:example/app#22/comment/2", "correlationid": "work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63"}
+      ],
+      "expected": [
+        {"source": "deploy", "native_ref": "deploy:14", "outcome": "succeeded", "roots": ["operator:483", "work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63"], "evidence": 2},
+        {"source": "github", "native_ref": "github:example/app#22", "outcome": "pending", "roots": ["work:d2a94f80-6c1b-4e7d-8a35-0f9e2b7c1d63"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "late_receipt_does_not_win",
+      "covers": ["late_receipt"],
+      "observations": [
+        {"source": "deploy", "native_ref": "deploy:15", "native_state": "rolled_back", "outcome": "failed", "observed_at": "2026-12-02T14:00:00Z", "evidence_ref": "deploy:15/watch", "correlationid": "operator:484"},
+        {"source": "deploy", "native_ref": "deploy:15", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T13:40:00Z", "evidence_ref": "hermes:receipt/15", "correlationid": "operator:484"}
+      ],
+      "expected": [
+        {"source": "deploy", "native_ref": "deploy:15", "outcome": "failed", "roots": ["operator:484"], "evidence": 2}
+      ]
+    },
+    {
+      "name": "newer_regression_reopens",
+      "covers": ["regression"],
+      "observations": [
+        {"source": "github", "native_ref": "github:example/app#40", "native_state": "closed", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "github:example/app#40/comment/3", "correlationid": "work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"},
+        {"source": "github", "native_ref": "github:example/app#40", "native_state": "reopened", "outcome": "failed", "observed_at": "2026-12-02T15:00:00Z", "evidence_ref": "github:example/app#40/comment/5", "correlationid": "work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"}
+      ],
+      "expected": [
+        {"source": "github", "native_ref": "github:example/app#40", "outcome": "failed", "roots": ["work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"], "evidence": 2}
+      ]
+    },
+    {
+      "name": "stale_success",
+      "covers": ["stale_success"],
+      "stale_before": "2026-12-01T00:00:00Z",
+      "observations": [
+        {"source": "deploy", "native_ref": "deploy:9", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-11-20T08:00:00Z", "evidence_ref": "deploy:9/watch", "correlationid": "operator:470"}
+      ],
+      "expected": [
+        {"source": "deploy", "native_ref": "deploy:9", "outcome": "unknown", "roots": ["operator:470"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "unverified_approval",
+      "covers": ["unverified_approval"],
+      "observations": [
+        {"source": "operator", "native_ref": "operator:485/1", "native_state": "approved", "outcome": "pending", "review": "approved", "observed_at": "2026-12-02T16:00:00Z", "evidence_ref": "mail:message/310", "correlationid": "operator:485"},
+        {"source": "github", "native_ref": "github:example/app#51", "native_state": "merged", "outcome": "succeeded", "observed_at": "2026-12-02T16:30:00Z", "evidence_ref": "github:example/app#51", "correlationid": "operator:485", "causationid": "operator:485/1"},
+        {"source": "deploy", "native_ref": "deploy:16", "native_state": "queued", "outcome": "pending", "observed_at": "2026-12-02T16:35:00Z", "evidence_ref": "deploy:16", "correlationid": "operator:485", "causationid": "github:example/app#51"}
+      ],
+      "expected": [
+        {"source": "operator", "native_ref": "operator:485/1", "outcome": "pending", "roots": ["operator:485"], "evidence": 1},
+        {"source": "github", "native_ref": "github:example/app#51", "outcome": "succeeded", "roots": ["operator:485"], "evidence": 1},
+        {"source": "deploy", "native_ref": "deploy:16", "outcome": "pending", "roots": ["operator:485"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "corrected_and_rejected_reviews",
+      "covers": ["review_signals"],
+      "observations": [
+        {"source": "github", "native_ref": "github:example/app#60", "native_state": "closed", "outcome": "succeeded", "review": "corrected", "observed_at": "2026-12-02T17:00:00Z", "evidence_ref": "github:example/app#60/comment/2", "correlationid": "work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"},
+        {"source": "operator", "native_ref": "operator:486/1", "native_state": "rejected", "outcome": "cancelled", "review": "rejected", "observed_at": "2026-12-02T17:10:00Z", "evidence_ref": "mail:message/320", "correlationid": "operator:486"}
+      ],
+      "expected": [
+        {"source": "github", "native_ref": "github:example/app#60", "outcome": "succeeded", "roots": ["work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"], "evidence": 1},
+        {"source": "operator", "native_ref": "operator:486/1", "outcome": "cancelled", "roots": ["operator:486"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "contradictory_evidence",
+      "covers": ["contradictory_evidence"],
+      "observations": [
+        {"source": "deploy", "native_ref": "deploy:17", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T18:00:00Z", "evidence_ref": "deploy:17/watch", "correlationid": "operator:487"},
+        {"source": "deploy", "native_ref": "deploy:17", "native_state": "failed", "outcome": "failed", "observed_at": "2026-12-02T18:00:00Z", "evidence_ref": "hermes:receipt/17", "correlationid": "operator:487"}
+      ],
+      "expected": [
+        {"source": "deploy", "native_ref": "deploy:17", "outcome": "unknown", "roots": ["operator:487"], "evidence": 2}
+      ]
+    },
+    {
+      "name": "exact_duplicate_counts_once",
+      "covers": ["exact_duplicate"],
+      "observations": [
+        {"source": "hermes", "native_ref": "hermes:run/95", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T19:00:00Z", "evidence_ref": "hermes:run/95/log", "correlationid": "operator:488"},
+        {"source": "hermes", "native_ref": "hermes:run/95", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T19:00:00Z", "evidence_ref": "hermes:run/95/log", "correlationid": "operator:488"}
+      ],
+      "expected": [
+        {"source": "hermes", "native_ref": "hermes:run/95", "outcome": "succeeded", "roots": ["operator:488"], "evidence": 1}
+      ]
+    },
+    {
+      "name": "legacy_without_context",
+      "covers": ["legacy_without_context"],
+      "observations": [
+        {"source": "github", "native_ref": "github:example/legacy#3", "native_state": "closed", "outcome": "succeeded", "observed_at": "2026-12-02T20:00:00Z", "evidence_ref": "github:example/legacy#3/comment/1"}
+      ],
+      "expected": [
+        {"source": "github", "native_ref": "github:example/legacy#3", "outcome": "succeeded", "roots": [], "evidence": 1}
+      ]
+    },
+    {
+      "name": "malformed_context_counts_unrooted",
+      "covers": ["malformed_context"],
+      "observations": [
+        {"source": "deploy", "native_ref": "deploy:21", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T21:00:00Z", "evidence_ref": "deploy:21/watch", "correlationid": "work 1"},
+        {"source": "deploy", "native_ref": "deploy:22", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T21:05:00Z", "evidence_ref": "deploy:22/watch", "causationid": "github:example/app#21"}
+      ],
+      "expected": [
+        {"source": "deploy", "native_ref": "deploy:21", "outcome": "succeeded", "roots": [], "evidence": 1},
+        {"source": "deploy", "native_ref": "deploy:22", "outcome": "succeeded", "roots": [], "evidence": 1}
+      ]
+    },
+    {
+      "name": "daily_cohort",
+      "covers": ["daily_cohort", "synthetic_excluded"],
+      "observations": [
+        {"source": "github", "native_ref": "github:example/app#70", "native_state": "open", "outcome": "pending", "observed_at": "2026-12-01T23:30:00Z", "evidence_ref": "github:example/app#70", "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"},
+        {"source": "github", "native_ref": "github:example/app#70", "native_state": "closed", "outcome": "succeeded", "observed_at": "2026-12-02T08:00:00Z", "evidence_ref": "github:example/app#70/comment/2", "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"},
+        {"source": "github", "native_ref": "github:example/app#71", "native_state": "closed", "outcome": "succeeded", "observed_at": "2026-12-02T08:10:00Z", "evidence_ref": "github:example/app#71/comment/1", "correlationid": "work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"},
+        {"source": "hermes", "native_ref": "hermes:run/100", "native_state": "running", "outcome": "pending", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "hermes:run/100", "correlationid": "operator:489"},
+        {"source": "github", "native_ref": "github:example/legacy#4", "native_state": "unreadable", "outcome": "unknown", "observed_at": "2026-12-02T10:00:00Z", "evidence_ref": "github:example/legacy#4"},
+        {"source": "hermes", "native_ref": "hermes:run/101", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T11:00:00Z", "evidence_ref": "hermes:run/101/log", "correlationid": "operator:489", "synthetic": true}
+      ],
+      "expected": [
+        {"source": "github", "native_ref": "github:example/app#70", "outcome": "succeeded", "roots": ["work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"], "evidence": 2},
+        {"source": "github", "native_ref": "github:example/app#71", "outcome": "succeeded", "roots": ["work:7c0e5a4e-3b9d-4f1a-9c2e-5d8b1f6a2c47"], "evidence": 1},
+        {"source": "hermes", "native_ref": "hermes:run/100", "outcome": "pending", "roots": ["operator:489"], "evidence": 1},
+        {"source": "github", "native_ref": "github:example/legacy#4", "outcome": "unknown", "roots": [], "evidence": 1},
+        {"source": "hermes", "native_ref": "hermes:run/101", "outcome": "succeeded", "roots": ["operator:489"], "evidence": 1}
+      ],
+      "cohort": {
+        "day": "2026-12-02",
+        "denominator": 3,
+        "outcomes": {"succeeded": 1, "pending": 1, "unknown": 1},
+        "unrooted": 1,
+        "synthetic_excluded": 1
+      }
+    }
+  ],
+  "malformed": [
+    {"name": "missing_evidence_ref", "field": "evidence_ref", "observation": {"source": "deploy", "native_ref": "deploy:20", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00Z"}},
+    {"name": "observed_at_not_utc", "field": "observed_at", "observation": {"source": "deploy", "native_ref": "deploy:20", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00+01:00", "evidence_ref": "deploy:20/watch"}},
+    {"name": "occurred_at_not_rfc3339", "field": "occurred_at", "observation": {"source": "deploy", "native_ref": "deploy:20", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00Z", "occurred_at": "2026-12-02 08:50", "evidence_ref": "deploy:20/watch"}},
+    {"name": "review_signal_as_outcome", "field": "outcome", "observation": {"source": "operator", "native_ref": "operator:490/1", "native_state": "approved", "outcome": "approved", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "mail:message/330"}},
+    {"name": "unknown_review_signal", "field": "review", "observation": {"source": "operator", "native_ref": "operator:490/1", "native_state": "approved", "outcome": "pending", "review": "liked", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "mail:message/330"}},
+    {"name": "native_ref_not_namespaced", "field": "native_ref", "observation": {"source": "deploy", "native_ref": "20", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "deploy:20/watch"}},
+    {"name": "source_not_a_namespace", "field": "source", "observation": {"source": "Deploy Bot", "native_ref": "deploy:20", "native_state": "ok", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "deploy:20/watch"}},
+    {"name": "missing_native_state", "field": "native_state", "observation": {"source": "deploy", "native_ref": "deploy:20", "outcome": "succeeded", "observed_at": "2026-12-02T09:00:00Z", "evidence_ref": "deploy:20/watch"}}
+  ],
+  "measurements": [
+    {"name": "no_baseline", "before": null, "after": {"denominator": 5, "succeeded": 4}, "expected": "no_baseline"},
+    {"name": "verifiable_improvement", "before": {"denominator": 5, "succeeded": 2}, "after": {"denominator": 5, "succeeded": 4}, "expected": "improved"}
+  ]
+}

@@ -266,6 +266,11 @@ When a record arrives without a correlation, or its cause is unknown, deliver
 it as usual. Do not block it, and do not guess a root or a `causationid` to
 fill the gap. Leave the unknown attribute out.
 
+## Outcomes
+
+How a report reads the outcome of correlated work from several services,
+without adding fields or identifiers, is in [outcomes.md](outcomes.md).
+
 ## What it is not
 
 Correlation is not identity or authorization. Choosing a `correlationid`
