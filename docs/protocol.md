@@ -268,6 +268,9 @@ fill the gap. Leave the unknown attribute out.
 
 ## Measuring outcomes
 
+How a report reads the outcome of correlated work from several services,
+without adding fields or identifiers, is in [outcomes.md](outcomes.md).
+
 The opt-in [`protocol/outcome`](../protocol/outcome/outcome.go) package
 reduces source observations into one state per unit, so a retried delivery or
 a later correction does not change what a report counts. `outcome.Reduce`

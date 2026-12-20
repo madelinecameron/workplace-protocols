@@ -26,7 +26,7 @@ Requires Go 1.26.
 | [`sources`](#read-from-allowlisted-mcp-servers) | An MCP client that only calls tools you allowlisted, and only if the server marks them read-only. |
 | [`agentid`](#name-agents) | Canonical addresses for agents, people and roles: `agent:scout`, `human:alice`, `role:owner/acme`. |
 | [`repoid`](#name-repositories) | One id per repository, whether it was cloned over SSH or HTTPS, and wherever it lives. |
-| [`protocol`](docs/protocol.md) | Correlation ids for linking records across systems, as CloudEvents attributes. Its opt-in [`outcome`](docs/protocol.md#measuring-outcomes) subpackage reduces retried outcome observations into deterministic counts. |
+| [`protocol`](docs/protocol.md) | Correlation ids for linking records across systems, as CloudEvents attributes. [outcomes.md](docs/outcomes.md) defines how reports read outcomes from them, and the opt-in [`outcome`](docs/protocol.md#measuring-outcomes) subpackage reduces retried outcome observations into deterministic counts. |
 | [`clients/python`, `clients/typescript`](docs/protocol.md#python-and-typescript-clients) | Dependency-free copies of the `protocol` correlation checks and work references for Python and TypeScript. |
 | `tailnet` | Parses `tailscale status --json` into nodes with names, tags and online state. The other packages use it. |
 
