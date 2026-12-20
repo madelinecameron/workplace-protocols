@@ -298,6 +298,9 @@ You decide which sources are authoritative and whether their evidence is
 current; Reduce only reads its arguments. Use `State` and `Reason` values as
 metric labels, never unit fields such as refs or roots.
 
+[metric-labels.md](metric-labels.md) shows how to check that a family's
+labels stay finite.
+
 ## What it is not
 
 Correlation is not identity or authorization. Choosing a `correlationid`
