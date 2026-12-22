@@ -348,8 +348,9 @@ workplace-protocols redact --jsonl          # keep it running, one line in, one 
 
 To hide secrets in tool output before a coding agent reads it, add a
 `PostToolUse` hook. Claude Code runs `workplace-protocols redact --hook claude`
-and Codex runs `workplace-protocols redact --hook codex`. The agent's own
-transcript file may still hold the original output.
+and Codex runs `workplace-protocols redact --hook codex`. Two things
+stay visible: Claude Code does not let a hook change the output of a command
+that failed, and Codex keeps the original output in its own transcript file.
 
 `redact.Version` goes up with every rule change. Store it beside redacted text
 to know when to scan that text again.
