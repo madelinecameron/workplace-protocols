@@ -324,6 +324,36 @@ result, err := set.Call(ctx, "sources__deployer__deployer_overview", nil)
   An HTTP header's value is read from the named environment variable.
 - Tools are offered as `sources__<server>__<tool>`.
 
+## Hide secrets
+
+Package `redact` replaces each secret in a text with `[hidden: <kind>]`:
+
+```go
+text, counts := redact.String(out)          // plain text
+doc, counts, err := redact.JSON(line)       // every string value in a document
+found := redact.Find(out)                   // kind and position, never the value
+```
+
+It knows the token formats of common vendors, private keys, passwords in URLs,
+authorization headers, and random-looking values with a name such as `API_KEY`.
+It leaves hashes, UUIDs, paths and public certificates alone. A random value
+with no name beside it is not hidden, because nothing tells it from a hash.
+
+Programs in other languages run the command:
+
+```sh
+some-command | workplace-protocols redact
+workplace-protocols redact --jsonl          # keep it running, one line in, one out
+```
+
+To hide secrets in tool output before a coding agent reads it, add a
+`PostToolUse` hook. Claude Code runs `workplace-protocols redact --hook claude`
+and Codex runs `workplace-protocols redact --hook codex`. The agent's own
+transcript file may still hold the original output.
+
+`redact.Version` goes up with every rule change. Store it beside redacted text
+to know when to scan that text again.
+
 ## Name agents
 
 ```go
