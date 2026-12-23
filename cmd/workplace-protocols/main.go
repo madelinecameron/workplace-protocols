@@ -5,7 +5,8 @@
 //	workplace-protocols [-f file] [-role r] [-values file] render claude|codex
 //	workplace-protocols [-f file] [-role r] servers [-json]
 //	workplace-protocols [-f file] list -json
-//	workplace-protocols policy may <action> <target> [-registry dir] [-json]
+//	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-limits-met]
+//	workplace-protocols policy stage <repo> | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
 //	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts]
 package main
 
@@ -38,6 +39,13 @@ commands:
                     say whether an agent may take the action, from the
                     registry checkout in -registry or $WORKPLACE_PROTOCOLS_REGISTRY;
                     -json prints the answer as JSON. Needs no manifest.
+  policy stage <repo> | hard-stops | protected <repo> | tiers
+                    print the repo's stage, the hard stops, the repo's
+                    protected path patterns or the tiers, from the same file;
+                    -json prints JSON
+  policy find-hard-stop
+                    print the first hard-stop phrase in the text on stdin,
+                    or an empty line
   redact            copy stdin to stdout with secrets hidden; needs no manifest.
                     --jsonl keeps one JSON document per line, --hook claude or
                     --hook codex answers a PostToolUse hook, --counts reports
@@ -76,7 +84,7 @@ func run(args []string, stdout, stderr io.Writer) error {
 		return redactCommand(flags.Args()[1:], os.Stdin, stdout, stderr)
 	}
 	if flags.Arg(0) == "policy" {
-		return policyCommand(flags.Args()[1:], stdout, stderr)
+		return policyCommand(flags.Args()[1:], os.Stdin, stdout, stderr)
 	}
 
 	manifest, err := discovery.Load(*file)

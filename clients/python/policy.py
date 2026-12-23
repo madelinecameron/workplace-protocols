@@ -12,14 +12,19 @@ import yaml
 TIERS = ["ask", "act_notify", "silent"]
 FILE = "ops/review-policy.yaml"
 
+REGISTRY = "madelinecameron/registry"
+
+# The standing permissions of 2026-12-23 let agents handle keys for the
+# company's own services, create a machine and adopt a repo, so those do not
+# match. A key of a customer, a bank, Stripe or the owner still does.
 _KEYWORDS = re.compile(
     r"(?i)\b("
     r"billing|invoice|payment|budget|paid (account|plan)|provision\w*"
-    r"|credentials?|secrets?|api keys?|rotat\w+ (the |a )?(key|token|secret)|revok\w+|oauth"
+    r"|customers?|bank\w*|stripe|personal accounts?|oauth|consent screens?|sign-?in screens?"
     r"|drop (the )?(database|table|role)|delete (the )?backups?|destructive migration"
-    r"|feature flag|rollout|tailnet polic\w+|tailnet-policy|restart vault"
+    r"|feature flag|rollout|tailnet polic\w+|tailnet-policy|restart\w* vault"
     r"|DELEGATION\.md|review-policy\.yaml"
-    r"|send (an )?email|customers?"
+    r"|send (an )?email"
     r")\b"
 )
 
@@ -49,6 +54,7 @@ class Policy:
         self.err = None
         self._repos = {}
         self._actions = {}
+        self._protected = []
         try:
             doc = yaml.safe_load((Path(registry) / FILE).read_text())
             actions = doc["actions"]
@@ -56,6 +62,7 @@ class Policy:
                 raise ValueError("no actions mapping")
             self._repos = {r: (v or {}).get("stage") or "live" for r, v in (doc.get("repos") or {}).items()}
             self._actions = actions
+            self._protected = doc.get("protected") or []
         except (OSError, yaml.YAMLError, TypeError, KeyError, ValueError) as e:
             self.err = e
 
@@ -66,6 +73,22 @@ class Policy:
     def hard_stops(self):
         """[{"name", "text"}] in file order."""
         return [{"name": n, "text": a["hard_stop"]} for n, a in self._actions.items() if a.get("hard_stop")]
+
+    def protected(self, repo):
+        """The `protected:` patterns for the repo's files, in file order: a change to a
+        matching file waits for the owner. Patterns are fnmatch.fnmatchcase globs. An
+        unqualified entry names a file of the registry, owner/repo:pattern one of another
+        repo; an entry narrowed to a key with `#` is left out."""
+        out = []
+        for e in self._protected:
+            if "#" in e:
+                continue
+            r, sep, pattern = e.partition(":")
+            if not sep:
+                r, pattern = REGISTRY, e
+            if r.lower() == repo.lower():
+                out.append(pattern)
+        return out
 
     def may(self, name, target):
         """Whether an agent may take the action on the target.

@@ -15,13 +15,35 @@
   "request_clarification"
  ],
  "keywords": {
-  "Rotate the API key for billing": "API key",
+  "Rotate the API key for billing": "billing",
+  "Rotate the API key for LiteLLM": "",
   "Fix the parser": "",
   "Email the customers": "customers",
+  "Connect the bank feed": "bank",
+  "Finish the Stripe sign-in screen": "Stripe",
+  "Restarting Vault after the upgrade": "Restarting Vault",
   "Update the review-policy.yaml file": "review-policy.yaml",
   "Add a new machine": "",
   "Change the merge rules": "",
   "Update DELEGATION.md": "DELEGATION.md"
+ },
+ "protected": {
+  "madelinecameron/registry": [
+   "ops/review-policy.yaml",
+   "ops/DELEGATION.md",
+   "ops/vault-policies/opsd.hcl",
+   "tailnet-policy.hujson",
+   ".github/*",
+   "scripts/owner-signature"
+  ],
+  "madelinecameron/operator": [
+   "ops/playbook_check.py"
+  ],
+  "madelinecameron/hermes-scripts": [
+   "madswell/ladder.py",
+   "migrations/*ladder*.sql"
+  ],
+  "madelinecameron/factory": []
  },
  "cases": [
   {
