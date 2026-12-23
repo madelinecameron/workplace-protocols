@@ -113,15 +113,24 @@ func TestPolicyMayMatchesCases(t *testing.T) {
 		t.Run(c.Name, func(t *testing.T) {
 			var out, errOut bytes.Buffer
 			dir := "../../policy/testdata/" + c.Registry
-			err := run([]string{"policy", "may", c.Action, c.Target, "-registry", dir, "-json"}, &out, &errOut)
+			args := []string{"policy", "may", c.Action, c.Target, "-registry", dir, "-json"}
+			err := run(args, &out, &errOut)
+			var want map[string]any
+			if err := json.Unmarshal(c.Want, &want); err != nil {
+				t.Fatal(err)
+			}
+			if want["check_limits"] == true {
+				if err == nil {
+					t.Fatal("exit 0 without -limits-met")
+				}
+				out.Reset()
+				err = run(append(args, "-limits-met"), &out, &errOut)
+			}
 			if err != nil {
 				t.Fatal(err)
 			}
-			var got, want map[string]any
+			var got map[string]any
 			if err := json.Unmarshal(out.Bytes(), &got); err != nil {
-				t.Fatal(err)
-			}
-			if err := json.Unmarshal(c.Want, &want); err != nil {
 				t.Fatal(err)
 			}
 			if !reflect.DeepEqual(got, want) {

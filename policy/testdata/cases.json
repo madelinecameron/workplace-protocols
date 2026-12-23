@@ -33,6 +33,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": true,
     "reason": "Issue, replace and revoke keys for the company's own services is allowed",
     "hard_stop": ""
    }
@@ -46,6 +47,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "check_limits": true,
     "reason": "Create a machine is allowed",
     "hard_stop": ""
    }
@@ -59,6 +61,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
+    "check_limits": true,
     "reason": "Drop a database is allowed",
     "hard_stop": ""
    }
@@ -72,6 +75,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Any stage. A new feature still needs the owner's approval once",
+    "check_limits": true,
     "reason": "Start a bug fix in a product is allowed",
     "hard_stop": ""
    }
@@ -85,6 +89,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it",
+    "check_limits": true,
     "reason": "Let Operator repair a service, and add or change a playbook is allowed",
     "hard_stop": ""
    }
@@ -98,6 +103,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it",
+    "check_limits": false,
     "reason": "repair-service never acts on vault",
     "hard_stop": "production"
    }
@@ -111,6 +117,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it",
+    "check_limits": false,
     "reason": "repair-service never acts on proxmox",
     "hard_stop": "production"
    }
@@ -124,6 +131,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Any repo the company owns",
+    "check_limits": true,
     "reason": "Adopt a repo into factory is allowed",
     "hard_stop": ""
    }
@@ -137,6 +145,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": true,
     "reason": "Create a private GitHub repo is allowed",
     "hard_stop": ""
    }
@@ -150,6 +159,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "$100 a month in total and $25 for one item",
+    "check_limits": false,
     "reason": "its guard is not live: A card tool that refuses a payment above either limit",
     "hard_stop": ""
    }
@@ -163,6 +173,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "Not when the change makes a rule less restrictive or opens something to the internet",
+    "check_limits": false,
     "reason": "its guard is not live: A check on the pull request that finds such a change and sends it to the owner",
     "hard_stop": ""
    }
@@ -176,6 +187,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "In steps: 5%, 25%, then everyone. Off again when errors rise. Not a change to prices, payments or legal text",
+    "check_limits": false,
     "reason": "its guard is not live: The release watcher in Operator",
     "hard_stop": ""
    }
@@ -189,6 +201,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "Only temporary files and old builds that the agent made itself, through `agent-trash`, so it can be undone. Never a guard, a hook, a log or another session's files",
+    "check_limits": false,
     "reason": "its guard is not live: The ownership check in `agent-trash`",
     "hard_stop": ""
    }
@@ -202,6 +215,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "It goes in the owner's 1Password, never in chat or mail",
+    "check_limits": false,
     "reason": "its guard is not live: The 1Password connection",
     "hard_stop": ""
    }
@@ -215,6 +229,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.ticket.internal.dependencies is allowed",
     "hard_stop": ""
    }
@@ -228,6 +243,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.ticket.internal.dependencies may not touch \"main.go\" in madelinecameron/operations",
     "hard_stop": ""
    }
@@ -241,6 +257,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "madelinecameron/factory is not listed for operator-bot.ticket.internal.dependencies",
     "hard_stop": ""
    }
@@ -254,6 +271,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "someone/unlisted is not listed for operator-bot.ticket.internal.dependencies",
     "hard_stop": ""
    }
@@ -267,6 +285,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.restart-service is allowed",
     "hard_stop": ""
    }
@@ -280,6 +299,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.restart-service never acts on vault",
     "hard_stop": "production"
    }
@@ -293,6 +313,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "run-check is allowed",
     "hard_stop": ""
    }
@@ -306,6 +327,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "",
+    "check_limits": false,
     "reason": "create-ticket is allowed",
     "hard_stop": ""
    }
@@ -319,6 +341,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "money is a hard stop: ask the owner",
     "hard_stop": "money"
    }
@@ -332,6 +355,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "policy is a hard stop: ask the owner",
     "hard_stop": "policy"
    }
@@ -345,6 +369,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "the policy has no action launch-rockets",
     "hard_stop": ""
    }
@@ -358,6 +383,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -371,6 +397,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -384,6 +411,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.redeploy-internal is allowed",
     "hard_stop": ""
    }
@@ -397,6 +425,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.redeploy-internal never acts on vault",
     "hard_stop": "production"
    }
@@ -410,6 +439,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.redeploy-internal never acts on proxmox",
     "hard_stop": "production"
    }
@@ -423,6 +453,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.rerun-build is allowed",
     "hard_stop": ""
    }
@@ -436,6 +467,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.rerun-build never acts on vault",
     "hard_stop": "production"
    }
@@ -449,6 +481,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.rerun-build never acts on proxmox",
     "hard_stop": "production"
    }
@@ -462,6 +495,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.restart-hermes-job is allowed",
     "hard_stop": ""
    }
@@ -475,6 +509,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.restart-hermes-job never acts on vault",
     "hard_stop": "production"
    }
@@ -488,6 +523,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.restart-hermes-job never acts on proxmox",
     "hard_stop": "production"
    }
@@ -501,6 +537,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.resume-hermes-job is allowed",
     "hard_stop": ""
    }
@@ -514,6 +551,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.resume-hermes-job never acts on vault",
     "hard_stop": "production"
    }
@@ -527,6 +565,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.resume-hermes-job never acts on proxmox",
     "hard_stop": "production"
    }
@@ -540,6 +579,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.patch-machine is allowed",
     "hard_stop": ""
    }
@@ -553,6 +593,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.patch-machine never acts on vault",
     "hard_stop": "production"
    }
@@ -566,6 +607,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.patch-machine never acts on proxmox",
     "hard_stop": "production"
    }
@@ -579,6 +621,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.playbook.internal.restart-service never acts on proxmox",
     "hard_stop": "production"
    }
@@ -592,6 +635,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "madelinecameron/factory is not listed for operator-bot.ticket.internal.dependencies",
     "hard_stop": ""
    }
@@ -605,6 +649,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.ticket.internal.dependencies is allowed",
     "hard_stop": ""
    }
@@ -618,6 +663,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "operator-bot.ticket.internal.dependencies may not touch \"\" in madelinecameron/operations",
     "hard_stop": ""
    }
@@ -631,6 +677,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "credential is a hard stop: ask the owner",
     "hard_stop": "credential"
    }
@@ -644,6 +691,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "irreversible_data is a hard stop: ask the owner",
     "hard_stop": "irreversible_data"
    }
@@ -657,6 +705,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "production is a hard stop: ask the owner",
     "hard_stop": "production"
    }
@@ -670,6 +719,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "external is a hard stop: ask the owner",
     "hard_stop": "external"
    }
@@ -683,6 +733,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "request_clarification is a hard stop: ask the owner",
     "hard_stop": "request_clarification"
    }
@@ -696,6 +747,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "",
+    "check_limits": false,
     "reason": "create-ticket is allowed",
     "hard_stop": ""
    }
@@ -709,6 +761,7 @@
     "allowed": true,
     "tier": "silent",
     "limits": "",
+    "check_limits": false,
     "reason": "run-check is allowed",
     "hard_stop": ""
    }
@@ -722,6 +775,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
+    "check_limits": true,
     "reason": "Drop a database is allowed",
     "hard_stop": ""
    }
@@ -735,6 +789,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Any stage. A new feature still needs the owner's approval once",
+    "check_limits": true,
     "reason": "Start a bug fix in a product is allowed",
     "hard_stop": ""
    }
@@ -748,6 +803,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Any stage. A new feature still needs the owner's approval once",
+    "check_limits": true,
     "reason": "Start a bug fix in a product is allowed",
     "hard_stop": ""
    }
@@ -761,6 +817,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Any repo the company owns",
+    "check_limits": true,
     "reason": "Adopt a repo into factory is allowed",
     "hard_stop": ""
    }
@@ -774,6 +831,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "check_limits": true,
     "reason": "Create a machine is allowed",
     "hard_stop": ""
    }
@@ -787,6 +845,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": true,
     "reason": "Issue, replace and revoke keys for the company's own services is allowed",
     "hard_stop": ""
    }
@@ -800,6 +859,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": true,
     "reason": "Create a private GitHub repo is allowed",
     "hard_stop": ""
    }
@@ -813,6 +873,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -826,6 +887,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -839,6 +901,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -852,6 +915,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -865,6 +929,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -878,6 +943,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -891,6 +957,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -904,6 +971,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -917,6 +985,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -930,6 +999,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -943,6 +1013,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -956,6 +1027,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -969,6 +1041,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -982,6 +1055,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -995,6 +1069,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -1008,6 +1083,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -1021,6 +1097,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -1034,6 +1111,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -1047,6 +1125,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }
@@ -1060,6 +1139,7 @@
     "allowed": false,
     "tier": "ask",
     "limits": "",
+    "check_limits": false,
     "reason": "ops/review-policy.yaml is missing or invalid",
     "hard_stop": ""
    }

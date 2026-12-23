@@ -26,14 +26,17 @@ var TIERS = []string{"ask", "act_notify", "silent"}
 const File = "ops/review-policy.yaml"
 
 // Decision answers May. Tier is the freest tier the action may have; it is
-// "ask" when Allowed is false. HardStop names the hard stop that applies, if
-// one does.
+// "ask" when Allowed is false. CheckLimits is true when Allowed and the action
+// has Limits text that May did not check: Allowed with CheckLimits is not a
+// yes, and the caller must prove the limits are met, or ask. HardStop names
+// the hard stop that applies, if one does.
 type Decision struct {
-	Allowed  bool   `json:"allowed"`
-	Tier     string `json:"tier"`
-	Limits   string `json:"limits"`
-	Reason   string `json:"reason"`
-	HardStop string `json:"hard_stop"`
+	Allowed     bool   `json:"allowed"`
+	Tier        string `json:"tier"`
+	Limits      string `json:"limits"`
+	CheckLimits bool   `json:"check_limits"`
+	Reason      string `json:"reason"`
+	HardStop    string `json:"hard_stop"`
 }
 
 // HardStop is one hard stop: an agent stops and asks the owner, naming it.
@@ -184,7 +187,7 @@ func (p *Policy) May(name, target string) Decision {
 	if a.Does != "" {
 		reason = a.Does + " is allowed"
 	}
-	return Decision{Allowed: true, Tier: a.Ceiling, Limits: a.Limits, Reason: reason}
+	return Decision{Allowed: true, Tier: a.Ceiling, Limits: a.Limits, CheckLimits: a.Limits != "", Reason: reason}
 }
 
 // stopNaming is the first hard stop whose text mentions the target, such as

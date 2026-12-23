@@ -31,7 +31,16 @@ def find_hard_stop(text):
 
 
 def _decision(allowed=False, tier="ask", limits="", reason="", hard_stop=""):
-    return {"allowed": allowed, "tier": tier, "limits": limits, "reason": reason, "hard_stop": hard_stop}
+    # check_limits: allowed, and the limits are words the reader did not check.
+    # "allowed" with "check_limits" is not a yes: the caller must prove the limits are met, or ask.
+    return {
+        "allowed": allowed,
+        "tier": tier,
+        "limits": limits,
+        "check_limits": bool(allowed and limits),
+        "reason": reason,
+        "hard_stop": hard_stop,
+    }
 
 
 class Policy:
