@@ -25,7 +25,9 @@ var (
 	commandFlag = regexp.MustCompile(`(?i)^--(?:` + name + `)[= ]([^\s"'$<-][^\s"']{7,})`)
 
 	urlPassword = regexp.MustCompile(`^://[^\s:/@"'<>]*:([^\s/@"'<>]{3,})@`)
-	authHeader  = regexp.MustCompile(`(?i)\b(?:authorization["']?\s*[:=]\s*["']?(?:bearer|basic|token)\s+|bearer\s+)([A-Za-z0-9._~+/=-]{12,})`)
+	authHeader  = regexp.MustCompile(`(?i)\b(?:authorization["']?\s*[:=]\s*["']?(?:bearer|token)\s+|bearer\s+)([A-Za-z0-9._~+/=-]{12,})`)
+
+	basicHeader = regexp.MustCompile(`(?i)\bauthorization["']?\s*[:=]\s*["']?basic\s+([A-Za-z0-9+/_-]+={0,2})`)
 
 	beginKey   = regexp.MustCompile(`-----BEGIN ([A-Z0-9 ]*)PRIVATE KEY( BLOCK)?-----`)
 	publicPEM  = regexp.MustCompile(`(?s)-----BEGIN (?:TRUSTED |X509 )?(?:CERTIFICATE|CERTIFICATE REQUEST|(?:RSA )?PUBLIC KEY|PGP PUBLIC KEY BLOCK)-----.*?-----END [A-Z0-9 ]+-----`)
@@ -66,6 +68,8 @@ var vendors = []vendor{
 	{"vault token", []string{"hvs.", "hvb.", "hvr."}, regexp.MustCompile(`\bhv[sbr]\.[A-Za-z0-9_-]{20,}`)},
 	{"tailscale key", []string{"tskey-"}, regexp.MustCompile(`\btskey-[a-z]+-[A-Za-z0-9]+-[A-Za-z0-9]{16,}`)},
 	{"linear key", []string{"lin_"}, regexp.MustCompile(`\blin_(?:api|oauth)_[A-Za-z0-9]{32,}`)},
+	{"xai key", []string{"xai-"}, regexp.MustCompile(`\bxai-[A-Za-z0-9]{40,}`)},
+	{"mailbox key", []string{"mbx_"}, regexp.MustCompile(`\bmbx_[A-Za-z0-9_-]{32,}`)},
 	{"npm token", []string{"npm_"}, regexp.MustCompile(`\bnpm_[A-Za-z0-9]{36}\b`)},
 	{"age key", []string{"AGE-SECRET-KEY-1"}, regexp.MustCompile(`\bAGE-SECRET-KEY-1[0-9A-Z]{50,}`)},
 	{"jwt", []string{"eyJ"}, regexp.MustCompile(`\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}`)},
@@ -253,7 +257,24 @@ func authHeaders(s string) []Match {
 			out = append(out, Match{"credential", m[2], m[3]})
 		}
 	}
+	for _, m := range basicHeader.FindAllStringSubmatchIndex(s, -1) {
+		if isUserPass(s[m[2]:m[3]]) {
+			out = append(out, Match{"credential", m[2], m[3]})
+		}
+	}
 	return out
+}
+
+// isUserPass tells a Basic value, which is base64 of "user:password", from a
+// word that follows Basic.
+func isUserPass(v string) bool {
+	v = strings.TrimRight(v, "=")
+	for _, enc := range []*base64.Encoding{base64.RawStdEncoding, base64.RawURLEncoding} {
+		if plain, err := enc.DecodeString(v); err == nil && strings.Contains(string(plain), ":") {
+			return true
+		}
+	}
+	return false
 }
 
 func assignments(s string) []Match {
