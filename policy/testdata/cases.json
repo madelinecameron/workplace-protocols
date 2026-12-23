@@ -803,6 +803,266 @@
     "reason": "Create a private GitHub repo is allowed",
     "hard_stop": ""
    }
+  },
+  {
+   "name": "issue-service-key with the file missing",
+   "registry": "missing",
+   "action": "issue-service-key",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-machine with the file missing",
+   "registry": "missing",
+   "action": "create-machine",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "drop-database with the file missing",
+   "registry": "missing",
+   "action": "drop-database",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix with the file missing",
+   "registry": "missing",
+   "action": "start-bug-fix",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "repair-service with the file missing",
+   "registry": "missing",
+   "action": "repair-service",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "adopt-repo with the file missing",
+   "registry": "missing",
+   "action": "adopt-repo",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo with the file missing",
+   "registry": "missing",
+   "action": "create-private-repo",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "spend-money with the file missing",
+   "registry": "missing",
+   "action": "spend-money",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "change-tailnet-policy with the file missing",
+   "registry": "missing",
+   "action": "change-tailnet-policy",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "release-feature with the file missing",
+   "registry": "missing",
+   "action": "release-feature",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "delete-files with the file missing",
+   "registry": "missing",
+   "action": "delete-files",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-password with the file missing",
+   "registry": "missing",
+   "action": "create-password",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.ticket.internal.dependencies with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.restart-service with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.restart-service",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.redeploy-internal with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.rerun-build with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.restart-hermes-job with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.resume-hermes-job with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.patch-machine with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-ticket with the file missing",
+   "registry": "missing",
+   "action": "create-ticket",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
   }
  ]
 }
