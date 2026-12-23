@@ -16,7 +16,7 @@ import (
 
 // Version goes up with every rule change. A caller that keeps redacted text
 // stores it, and scans that text again when it changes.
-const Version = 1
+const Version = 2
 
 // Counts is how many secrets were hidden, by kind.
 type Counts map[string]int
