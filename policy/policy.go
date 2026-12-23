@@ -132,6 +132,16 @@ func (p *Policy) Stage(repo string) string {
 	return "live"
 }
 
+// Repos lists the repos in the file's `repos:`, sorted.
+func (p *Policy) Repos() []string {
+	out := make([]string, 0, len(p.repos))
+	for r := range p.repos {
+		out = append(out, r)
+	}
+	slices.Sort(out)
+	return out
+}
+
 // HardStops lists the hard stops in file order.
 func (p *Policy) HardStops() []HardStop {
 	var out []HardStop

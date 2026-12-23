@@ -6,7 +6,7 @@
 //	workplace-protocols [-f file] [-role r] servers [-json]
 //	workplace-protocols [-f file] list -json
 //	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-limits-met]
-//	workplace-protocols policy stage <repo> | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
+//	workplace-protocols policy stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
 //	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts]
 package main
 
@@ -39,9 +39,10 @@ commands:
                     say whether an agent may take the action, from the
                     registry checkout in -registry or $WORKPLACE_PROTOCOLS_REGISTRY;
                     -json prints the answer as JSON. Needs no manifest.
-  policy stage <repo> | hard-stops | protected <repo> | tiers
-                    print the repo's stage, the hard stops, the repo's
-                    protected path patterns or the tiers, from the same file;
+  policy stage <repo> | repos | hard-stops | protected <repo> | tiers
+                    print the repo's stage, the listed repos, the hard stops,
+                    the repo's protected path patterns or the tiers, from the
+                    same file;
                     -json prints JSON
   policy find-hard-stop
                     print the first hard-stop phrase in the text on stdin,

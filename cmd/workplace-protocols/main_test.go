@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -189,6 +190,13 @@ func TestPolicyReadsMatchCases(t *testing.T) {
 	}
 	if !reflect.DeepEqual(names, cases.HardStops) {
 		t.Errorf("hard-stops = %v, want %v", names, cases.HardStops)
+	}
+	var repos []string
+	if err := json.Unmarshal([]byte(read("repos", "-json")), &repos); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(repos, "madelinecameron/valetbird") || slices.Contains(repos, "someone/unlisted") {
+		t.Errorf("repos = %v", repos)
 	}
 	if got := read("tiers"); got != "ask\nact_notify\nsilent\n" {
 		t.Errorf("tiers = %q", got)

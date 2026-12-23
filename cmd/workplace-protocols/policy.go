@@ -15,10 +15,10 @@ import (
 // envRegistry names the registry checkout that `policy` reads.
 const envRegistry = "WORKPLACE_PROTOCOLS_REGISTRY"
 
-const policyUsage = "usage: policy may <action> <target> [-limits-met] | stage <repo> | hard-stops | protected <repo> | tiers | find-hard-stop (text on stdin); flags -registry checkout, -json"
+const policyUsage = "usage: policy may <action> <target> [-limits-met] | stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop (text on stdin); flags -registry checkout, -json"
 
 // policyArgs is how many words each policy command takes, its name included.
-var policyArgs = map[string]int{"may": 3, "stage": 2, "hard-stops": 1, "protected": 2, "tiers": 1, "find-hard-stop": 1}
+var policyArgs = map[string]int{"may": 3, "stage": 2, "repos": 1, "hard-stops": 1, "protected": 2, "tiers": 1, "find-hard-stop": 1}
 
 func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	flags := flag.NewFlagSet("policy", flag.ContinueOnError)
@@ -54,7 +54,7 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 	case "may":
 		return may(policy.Load(*registry), rest[1], rest[2], *asJSON, *limitsMet, stdout)
 	}
-	// stage, protected and hard-stops refuse a file they cannot read, so that
+	// stage, repos, protected and hard-stops refuse a file they cannot read, so that
 	// a caller never takes "no hard stops" or "nothing protected" from it.
 	p := policy.Load(*registry)
 	if p.Err() != nil {
@@ -67,6 +67,8 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 		}
 		_, err := fmt.Fprintln(stdout, p.Stage(rest[1]))
 		return err
+	case "repos":
+		return printList(stdout, *asJSON, p.Repos())
 	case "protected":
 		return printList(stdout, *asJSON, p.Protected(rest[1]))
 	}

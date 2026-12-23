@@ -83,6 +83,15 @@ func TestFindHardStop(t *testing.T) {
 	}
 }
 
+func TestRepos(t *testing.T) {
+	repos := policy.Load("testdata/registry").Repos()
+	for repo, want := range loadCases(t).Stages {
+		if got := slices.Contains(repos, repo); got != (repo != "someone/unlisted") {
+			t.Errorf("Repos() has %q = %t, stage %s", repo, got, want)
+		}
+	}
+}
+
 func TestProtected(t *testing.T) {
 	p := policy.Load("testdata/registry")
 	for repo, want := range loadCases(t).Protected {

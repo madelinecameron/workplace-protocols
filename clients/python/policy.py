@@ -70,6 +70,10 @@ class Policy:
         """The repo's stage. A repo that is not listed, or a file that cannot be read, gives "live"."""
         return self._repos.get(repo, "live")
 
+    def repos(self):
+        """The repos in the file's `repos:`, sorted."""
+        return sorted(self._repos)
+
     def hard_stops(self):
         """[{"name", "text"}] in file order."""
         return [{"name": n, "text": a["hard_stop"]} for n, a in self._actions.items() if a.get("hard_stop")]
