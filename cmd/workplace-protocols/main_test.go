@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
 	"strings"
 	"testing"
 )
@@ -88,5 +89,53 @@ func TestServersJSONSeparatesWhatClaudeNeeds(t *testing.T) {
 		if r.Name == "mailbox" && (len(r.Needs) != 1 || len(r.ClaudeNeeds) != 1) {
 			t.Fatalf("mailbox = %+v", r)
 		}
+	}
+}
+
+func TestPolicyMayMatchesCases(t *testing.T) {
+	data, err := os.ReadFile("../../policy/testdata/cases.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases struct {
+		Cases []struct {
+			Name     string          `json:"name"`
+			Registry string          `json:"registry"`
+			Action   string          `json:"action"`
+			Target   string          `json:"target"`
+			Want     json.RawMessage `json:"want"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cases.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			var out, errOut bytes.Buffer
+			dir := "../../policy/testdata/" + c.Registry
+			args := []string{"policy", "may", c.Action, c.Target, "-registry", dir, "-json"}
+			err := run(args, &out, &errOut)
+			var want map[string]any
+			if err := json.Unmarshal(c.Want, &want); err != nil {
+				t.Fatal(err)
+			}
+			if want["check_limits"] == true {
+				if err == nil {
+					t.Fatal("exit 0 without -limits-met")
+				}
+				out.Reset()
+				err = run(append(args, "-limits-met"), &out, &errOut)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got map[string]any
+			if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("got %v, want %v", got, want)
+			}
+		})
 	}
 }

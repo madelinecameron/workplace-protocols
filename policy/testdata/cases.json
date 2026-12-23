@@ -1,0 +1,1148 @@
+{
+ "stages": {
+  "madelinecameron/workplace-protocols": "internal",
+  "madelinecameron/valetbird": "prelaunch",
+  "madelinecameron/iffnot": "live",
+  "someone/unlisted": "live"
+ },
+ "hard_stops": [
+  "money",
+  "credential",
+  "irreversible_data",
+  "production",
+  "external",
+  "policy",
+  "request_clarification"
+ ],
+ "keywords": {
+  "Rotate the API key for billing": "API key",
+  "Fix the parser": "",
+  "Email the customers": "customers",
+  "Update the review-policy.yaml file": "review-policy.yaml",
+  "Add a new machine": "",
+  "Change the merge rules": "",
+  "Update DELEGATION.md": "DELEGATION.md"
+ },
+ "cases": [
+  {
+   "name": "issue-service-key inside",
+   "registry": "registry",
+   "action": "issue-service-key",
+   "target": "litellm",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": true,
+    "reason": "Issue, replace and revoke keys for the company's own services is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-machine inside",
+   "registry": "registry",
+   "action": "create-machine",
+   "target": "worker-3",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "check_limits": true,
+    "reason": "Create a machine is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "drop-database inside",
+   "registry": "registry",
+   "action": "drop-database",
+   "target": "foreman",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
+    "check_limits": true,
+    "reason": "Drop a database is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix any stage",
+   "registry": "registry",
+   "action": "start-bug-fix",
+   "target": "madelinecameron/valetbird",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any stage. A new feature still needs the owner's approval once",
+    "check_limits": true,
+    "reason": "Start a bug fix in a product is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "repair-service inside",
+   "registry": "registry",
+   "action": "repair-service",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it",
+    "check_limits": true,
+    "reason": "Let Operator repair a service, and add or change a playbook is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "repair-service outside: vault",
+   "registry": "registry",
+   "action": "repair-service",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it",
+    "check_limits": false,
+    "reason": "repair-service never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "repair-service outside: proxmox",
+   "registry": "registry",
+   "action": "repair-service",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it",
+    "check_limits": false,
+    "reason": "repair-service never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "adopt-repo inside",
+   "registry": "registry",
+   "action": "adopt-repo",
+   "target": "madelinecameron/new-repo",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any repo the company owns",
+    "check_limits": true,
+    "reason": "Adopt a repo into factory is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo inside",
+   "registry": "registry",
+   "action": "create-private-repo",
+   "target": "madelinecameron/new-repo",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": true,
+    "reason": "Create a private GitHub repo is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "spend-money guard not live",
+   "registry": "registry",
+   "action": "spend-money",
+   "target": "card",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "$100 a month in total and $25 for one item",
+    "check_limits": false,
+    "reason": "its guard is not live: A card tool that refuses a payment above either limit",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "change-tailnet-policy guard not live",
+   "registry": "registry",
+   "action": "change-tailnet-policy",
+   "target": "tailnet-policy.hujson",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Not when the change makes a rule less restrictive or opens something to the internet",
+    "check_limits": false,
+    "reason": "its guard is not live: A check on the pull request that finds such a change and sends it to the owner",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "release-feature guard not live",
+   "registry": "registry",
+   "action": "release-feature",
+   "target": "madelinecameron/valetbird",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "In steps: 5%, 25%, then everyone. Off again when errors rise. Not a change to prices, payments or legal text",
+    "check_limits": false,
+    "reason": "its guard is not live: The release watcher in Operator",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "delete-files guard not live",
+   "registry": "registry",
+   "action": "delete-files",
+   "target": "/tmp/build",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Only temporary files and old builds that the agent made itself, through `agent-trash`, so it can be undone. Never a guard, a hook, a log or another session's files",
+    "check_limits": false,
+    "reason": "its guard is not live: The ownership check in `agent-trash`",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-password guard not live",
+   "registry": "registry",
+   "action": "create-password",
+   "target": "wifi",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "It goes in the owner's 1Password, never in chat or mail",
+    "check_limits": false,
+    "reason": "its guard is not live: The 1Password connection",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies inside",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/operations:go.mod",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.ticket.internal.dependencies is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies outside: path",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/operations:main.go",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.ticket.internal.dependencies may not touch \"main.go\" in madelinecameron/operations",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies outside: repo",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/factory:go.mod",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "madelinecameron/factory is not listed for operator-bot.ticket.internal.dependencies",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies: unlisted repo",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "someone/unlisted:go.mod",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "someone/unlisted is not listed for operator-bot.ticket.internal.dependencies",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "restart-service inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-service",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.restart-service is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "restart-service outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-service",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.restart-service never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "run-check",
+   "registry": "registry",
+   "action": "run-check",
+   "target": "disk-space",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "run-check is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-ticket",
+   "registry": "registry",
+   "action": "create-ticket",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "",
+    "check_limits": false,
+    "reason": "create-ticket is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "hard stop: money",
+   "registry": "registry",
+   "action": "money",
+   "target": "card",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "money is a hard stop: ask the owner",
+    "hard_stop": "money"
+   }
+  },
+  {
+   "name": "hard stop: policy",
+   "registry": "registry",
+   "action": "policy",
+   "target": "ops/review-policy.yaml",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "policy is a hard stop: ask the owner",
+    "hard_stop": "policy"
+   }
+  },
+  {
+   "name": "unknown action",
+   "registry": "registry",
+   "action": "launch-rockets",
+   "target": "moon",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "the policy has no action launch-rockets",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "missing file",
+   "registry": "missing",
+   "action": "run-check",
+   "target": "disk-space",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "invalid file",
+   "registry": "invalid",
+   "action": "run-check",
+   "target": "disk-space",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "redeploy-internal inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.redeploy-internal is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "redeploy-internal outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.redeploy-internal never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "redeploy-internal outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.redeploy-internal never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "rerun-build inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.rerun-build is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "rerun-build outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.rerun-build never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "rerun-build outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.rerun-build never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "restart-hermes-job inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.restart-hermes-job is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "restart-hermes-job outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.restart-hermes-job never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "restart-hermes-job outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.restart-hermes-job never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "resume-hermes-job inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.resume-hermes-job is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "resume-hermes-job outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.resume-hermes-job never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "resume-hermes-job outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.resume-hermes-job never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "patch-machine inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.patch-machine is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "patch-machine outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.patch-machine never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "patch-machine outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.patch-machine never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "restart-service outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-service",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.playbook.internal.restart-service never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "operator dependencies outside: go.sum of other repo",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/factory:go.sum",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "madelinecameron/factory is not listed for operator-bot.ticket.internal.dependencies",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies inside: go.sum",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/operations:go.sum",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.ticket.internal.dependencies is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies: repo without a path",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/operations",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "operator-bot.ticket.internal.dependencies may not touch \"\" in madelinecameron/operations",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "hard stop: credential",
+   "registry": "registry",
+   "action": "credential",
+   "target": "a customer's key",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "credential is a hard stop: ask the owner",
+    "hard_stop": "credential"
+   }
+  },
+  {
+   "name": "hard stop: irreversible_data",
+   "registry": "registry",
+   "action": "irreversible_data",
+   "target": "database",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "irreversible_data is a hard stop: ask the owner",
+    "hard_stop": "irreversible_data"
+   }
+  },
+  {
+   "name": "hard stop: production",
+   "registry": "registry",
+   "action": "production",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "production is a hard stop: ask the owner",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "hard stop: external",
+   "registry": "registry",
+   "action": "external",
+   "target": "email",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "external is a hard stop: ask the owner",
+    "hard_stop": "external"
+   }
+  },
+  {
+   "name": "hard stop: request_clarification",
+   "registry": "registry",
+   "action": "request_clarification",
+   "target": "issue",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "request_clarification is a hard stop: ask the owner",
+    "hard_stop": "request_clarification"
+   }
+  },
+  {
+   "name": "create-ticket in unlisted repo",
+   "registry": "registry",
+   "action": "create-ticket",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "",
+    "check_limits": false,
+    "reason": "create-ticket is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "run-check on a machine",
+   "registry": "registry",
+   "action": "run-check",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "check_limits": false,
+    "reason": "run-check is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "drop-database named by a ticket",
+   "registry": "registry",
+   "action": "drop-database",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
+    "check_limits": true,
+    "reason": "Drop a database is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix in a live repo",
+   "registry": "registry",
+   "action": "start-bug-fix",
+   "target": "madelinecameron/iffnot",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any stage. A new feature still needs the owner's approval once",
+    "check_limits": true,
+    "reason": "Start a bug fix in a product is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix in an unlisted repo",
+   "registry": "registry",
+   "action": "start-bug-fix",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any stage. A new feature still needs the owner's approval once",
+    "check_limits": true,
+    "reason": "Start a bug fix in a product is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "adopt-repo in an unlisted repo",
+   "registry": "registry",
+   "action": "adopt-repo",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any repo the company owns",
+    "check_limits": true,
+    "reason": "Adopt a repo into factory is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-machine for an internal machine",
+   "registry": "registry",
+   "action": "create-machine",
+   "target": "internal-1",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "check_limits": true,
+    "reason": "Create a machine is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "issue-service-key for tailscale",
+   "registry": "registry",
+   "action": "issue-service-key",
+   "target": "tailscale",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": true,
+    "reason": "Issue, replace and revoke keys for the company's own services is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo in unlisted repo",
+   "registry": "registry",
+   "action": "create-private-repo",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": true,
+    "reason": "Create a private GitHub repo is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "issue-service-key with the file missing",
+   "registry": "missing",
+   "action": "issue-service-key",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-machine with the file missing",
+   "registry": "missing",
+   "action": "create-machine",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "drop-database with the file missing",
+   "registry": "missing",
+   "action": "drop-database",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix with the file missing",
+   "registry": "missing",
+   "action": "start-bug-fix",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "repair-service with the file missing",
+   "registry": "missing",
+   "action": "repair-service",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "adopt-repo with the file missing",
+   "registry": "missing",
+   "action": "adopt-repo",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo with the file missing",
+   "registry": "missing",
+   "action": "create-private-repo",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "spend-money with the file missing",
+   "registry": "missing",
+   "action": "spend-money",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "change-tailnet-policy with the file missing",
+   "registry": "missing",
+   "action": "change-tailnet-policy",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "release-feature with the file missing",
+   "registry": "missing",
+   "action": "release-feature",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "delete-files with the file missing",
+   "registry": "missing",
+   "action": "delete-files",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-password with the file missing",
+   "registry": "missing",
+   "action": "create-password",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.ticket.internal.dependencies with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.restart-service with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.restart-service",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.redeploy-internal with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.rerun-build with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.restart-hermes-job with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.resume-hermes-job with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator-bot.playbook.internal.patch-machine with the file missing",
+   "registry": "missing",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-ticket with the file missing",
+   "registry": "missing",
+   "action": "create-ticket",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "check_limits": false,
+    "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  }
+ ]
+}

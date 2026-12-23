@@ -1,0 +1,32 @@
+import json
+import unittest
+from pathlib import Path
+
+import policy
+
+TESTDATA = Path(__file__).resolve().parents[2] / "policy" / "testdata"
+CASES = json.loads((TESTDATA / "cases.json").read_text())
+
+
+class PolicyTest(unittest.TestCase):
+    def test_may(self):
+        for c in CASES["cases"]:
+            with self.subTest(c["name"]):
+                got = policy.Policy(TESTDATA / c["registry"]).may(c["action"], c["target"])
+                self.assertEqual(got, c["want"])
+
+    def test_stage_and_hard_stops(self):
+        p = policy.Policy(TESTDATA / "registry")
+        for repo, want in CASES["stages"].items():
+            self.assertEqual(p.stage(repo), want)
+        self.assertEqual([s["name"] for s in p.hard_stops()], CASES["hard_stops"])
+        self.assertTrue(all(s["text"] for s in p.hard_stops()))
+        self.assertEqual(policy.TIERS, ["ask", "act_notify", "silent"])
+
+    def test_find_hard_stop(self):
+        for text, want in CASES["keywords"].items():
+            self.assertEqual(policy.find_hard_stop(text), want)
+
+
+if __name__ == "__main__":
+    unittest.main()
