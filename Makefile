@@ -47,7 +47,7 @@ verify:
 verify-full:
 	$(verify_reset)
 	$(verify_fast)
-	$(call verify_step,client-python,PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s clients/python -p '*_test.py')
+	$(call verify_step,client-python,PYTHONDONTWRITEBYTECODE=1 uv run --no-project --with pyyaml python3 -m unittest discover -s clients/python -p '*_test.py')
 	$(call verify_step,client-typescript,node --test clients/typescript/workplace_protocols.test.ts)
 	$(call verify_step,protocol-schema,$(CHECK_JSONSCHEMA) --schemafile protocol/schema/v2/correlation.schema.json protocol/testdata/correlation.json)
 	$(call verify_step,server-schema,mkdir -p $(VERIFY_DIR)/servers && yq -o=json '.toolchain.tools[] | select(.server) | .server' -I=0 examples/workplace-protocols.yaml | split -l 1 - $(VERIFY_DIR)/servers/server- && $(CHECK_JSONSCHEMA) --default-filetype json --schemafile $(MCP_SERVER_SCHEMA) $(VERIFY_DIR)/servers/server-*)
