@@ -166,6 +166,9 @@ func TestPolicyReadsMatchCases(t *testing.T) {
 		if got := read("stage", repo); got != want+"\n" {
 			t.Errorf("stage %s = %q, want %q", repo, got, want)
 		}
+		if got := read("stage", repo, "-json"); got != `"`+want+`"`+"\n" {
+			t.Errorf("stage %s -json = %q, want %q", repo, got, want)
+		}
 	}
 	for repo, want := range cases.Protected {
 		var got []string

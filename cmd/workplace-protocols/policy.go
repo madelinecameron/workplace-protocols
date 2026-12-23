@@ -62,6 +62,9 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 	}
 	switch rest[0] {
 	case "stage":
+		if *asJSON {
+			return json.NewEncoder(stdout).Encode(p.Stage(rest[1]))
+		}
 		_, err := fmt.Fprintln(stdout, p.Stage(rest[1]))
 		return err
 	case "protected":
