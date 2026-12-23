@@ -202,8 +202,8 @@ var keywords = regexp.MustCompile(`(?i)\b(` +
 	`billing|invoice|payment|budget|paid (account|plan)|provision\w*` +
 	`|credentials?|secrets?|api keys?|rotat\w+ (the |a )?(key|token|secret)|revok\w+|oauth` +
 	`|drop (the )?(database|table|role)|delete (the )?backups?|destructive migration` +
-	`|feature flag|rollout|new machine|tailnet polic\w+|tailnet-policy|restart vault` +
-	`|DELEGATION\.md|review-policy\.yaml|merge rules` +
+	`|feature flag|rollout|tailnet polic\w+|tailnet-policy|restart vault` +
+	`|DELEGATION\.md|review-policy\.yaml` +
 	`|send (an )?email|customers?` +
 	`)\b`)
 

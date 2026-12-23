@@ -17,8 +17,8 @@ _KEYWORDS = re.compile(
     r"billing|invoice|payment|budget|paid (account|plan)|provision\w*"
     r"|credentials?|secrets?|api keys?|rotat\w+ (the |a )?(key|token|secret)|revok\w+|oauth"
     r"|drop (the )?(database|table|role)|delete (the )?backups?|destructive migration"
-    r"|feature flag|rollout|new machine|tailnet polic\w+|tailnet-policy|restart vault"
-    r"|DELEGATION\.md|review-policy\.yaml|merge rules"
+    r"|feature flag|rollout|tailnet polic\w+|tailnet-policy|restart vault"
+    r"|DELEGATION\.md|review-policy\.yaml"
     r"|send (an )?email|customers?"
     r")\b"
 )

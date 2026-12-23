@@ -18,7 +18,10 @@
   "Rotate the API key for billing": "API key",
   "Fix the parser": "",
   "Email the customers": "customers",
-  "Update the review-policy.yaml file": "review-policy.yaml"
+  "Update the review-policy.yaml file": "review-policy.yaml",
+  "Add a new machine": "",
+  "Change the merge rules": "",
+  "Update DELEGATION.md": "DELEGATION.md"
  },
  "cases": [
   {
@@ -369,6 +372,435 @@
     "tier": "ask",
     "limits": "",
     "reason": "ops/review-policy.yaml is missing or invalid",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "redeploy-internal inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.redeploy-internal is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "redeploy-internal outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.redeploy-internal never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "redeploy-internal outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.redeploy-internal",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.redeploy-internal never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "rerun-build inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.rerun-build is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "rerun-build outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.rerun-build never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "rerun-build outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.rerun-build",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.rerun-build never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "restart-hermes-job inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.restart-hermes-job is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "restart-hermes-job outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.restart-hermes-job never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "restart-hermes-job outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-hermes-job",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.restart-hermes-job never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "resume-hermes-job inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.resume-hermes-job is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "resume-hermes-job outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.resume-hermes-job never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "resume-hermes-job outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.resume-hermes-job",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.resume-hermes-job never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "patch-machine inside",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.patch-machine is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "patch-machine outside: vault",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.patch-machine never acts on vault",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "patch-machine outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.patch-machine",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.patch-machine never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "restart-service outside: proxmox",
+   "registry": "registry",
+   "action": "operator-bot.playbook.internal.restart-service",
+   "target": "proxmox",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.playbook.internal.restart-service never acts on proxmox",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "operator dependencies outside: go.sum of other repo",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/factory:go.sum",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "madelinecameron/factory is not listed for operator-bot.ticket.internal.dependencies",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies inside: go.sum",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/operations:go.sum",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "operator-bot.ticket.internal.dependencies is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "operator dependencies: repo without a path",
+   "registry": "registry",
+   "action": "operator-bot.ticket.internal.dependencies",
+   "target": "madelinecameron/operations",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "operator-bot.ticket.internal.dependencies may not touch \"\" in madelinecameron/operations",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "hard stop: credential",
+   "registry": "registry",
+   "action": "credential",
+   "target": "a customer's key",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "credential is a hard stop: ask the owner",
+    "hard_stop": "credential"
+   }
+  },
+  {
+   "name": "hard stop: irreversible_data",
+   "registry": "registry",
+   "action": "irreversible_data",
+   "target": "database",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "irreversible_data is a hard stop: ask the owner",
+    "hard_stop": "irreversible_data"
+   }
+  },
+  {
+   "name": "hard stop: production",
+   "registry": "registry",
+   "action": "production",
+   "target": "vault",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "production is a hard stop: ask the owner",
+    "hard_stop": "production"
+   }
+  },
+  {
+   "name": "hard stop: external",
+   "registry": "registry",
+   "action": "external",
+   "target": "email",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "external is a hard stop: ask the owner",
+    "hard_stop": "external"
+   }
+  },
+  {
+   "name": "hard stop: request_clarification",
+   "registry": "registry",
+   "action": "request_clarification",
+   "target": "issue",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "",
+    "reason": "request_clarification is a hard stop: ask the owner",
+    "hard_stop": "request_clarification"
+   }
+  },
+  {
+   "name": "create-ticket in unlisted repo",
+   "registry": "registry",
+   "action": "create-ticket",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "",
+    "reason": "create-ticket is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "run-check on a machine",
+   "registry": "registry",
+   "action": "run-check",
+   "target": "worker-1",
+   "want": {
+    "allowed": true,
+    "tier": "silent",
+    "limits": "",
+    "reason": "run-check is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "drop-database named by a ticket",
+   "registry": "registry",
+   "action": "drop-database",
+   "target": "madelinecameron/factory",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
+    "reason": "Drop a database is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix in a live repo",
+   "registry": "registry",
+   "action": "start-bug-fix",
+   "target": "madelinecameron/iffnot",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any stage. A new feature still needs the owner's approval once",
+    "reason": "Start a bug fix in a product is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "start-bug-fix in an unlisted repo",
+   "registry": "registry",
+   "action": "start-bug-fix",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any stage. A new feature still needs the owner's approval once",
+    "reason": "Start a bug fix in a product is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "adopt-repo in an unlisted repo",
+   "registry": "registry",
+   "action": "adopt-repo",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Any repo the company owns",
+    "reason": "Adopt a repo into factory is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-machine for an internal machine",
+   "registry": "registry",
+   "action": "create-machine",
+   "target": "internal-1",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "reason": "Create a machine is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "issue-service-key for tailscale",
+   "registry": "registry",
+   "action": "issue-service-key",
+   "target": "tailscale",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "reason": "Issue, replace and revoke keys for the company's own services is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo in unlisted repo",
+   "registry": "registry",
+   "action": "create-private-repo",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "reason": "Create a private GitHub repo is allowed",
     "hard_stop": ""
    }
   }
