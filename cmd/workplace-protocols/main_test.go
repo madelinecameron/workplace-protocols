@@ -226,5 +226,13 @@ func TestPolicyFindHardStopMatchesCases(t *testing.T) {
 		if out.String() != want+"\n" {
 			t.Errorf("find-hard-stop %q = %q, want %q", text, out.String(), want)
 		}
+		out.Reset()
+		if err := policyCommand([]string{"find-hard-stop", "-json"}, strings.NewReader(text), &out, &out); err != nil {
+			t.Fatal(err)
+		}
+		var got string
+		if err := json.Unmarshal(out.Bytes(), &got); err != nil || got != want {
+			t.Errorf("find-hard-stop -json %q = %q, want %q", text, out.String(), want)
+		}
 	}
 }

@@ -49,6 +49,9 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 		if err != nil {
 			return err
 		}
+		if *asJSON {
+			return json.NewEncoder(stdout).Encode(policy.FindHardStop(string(text)))
+		}
 		_, err = fmt.Fprintln(stdout, policy.FindHardStop(string(text)))
 		return err
 	case "may":
