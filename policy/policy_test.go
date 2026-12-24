@@ -12,9 +12,10 @@ import (
 
 // Cases is shared with the Python reader and the command.
 type Cases struct {
-	Stages    map[string]string `json:"stages"`
-	HardStops []string          `json:"hard_stops"`
-	Keywords  map[string]string `json:"keywords"`
+	Stages    map[string]string   `json:"stages"`
+	HardStops []string            `json:"hard_stops"`
+	Keywords  map[string]string   `json:"keywords"`
+	Protected map[string][]string `json:"protected"`
 	Cases     []struct {
 		Name     string          `json:"name"`
 		Registry string          `json:"registry"`
@@ -78,6 +79,24 @@ func TestFindHardStop(t *testing.T) {
 	for text, want := range loadCases(t).Keywords {
 		if got := policy.FindHardStop(text); got != want {
 			t.Errorf("FindHardStop(%q) = %q, want %q", text, got, want)
+		}
+	}
+}
+
+func TestRepos(t *testing.T) {
+	repos := policy.Load("testdata/registry").Repos()
+	for repo, want := range loadCases(t).Stages {
+		if got := slices.Contains(repos, repo); got != (repo != "someone/unlisted") {
+			t.Errorf("Repos() has %q = %t, stage %s", repo, got, want)
+		}
+	}
+}
+
+func TestProtected(t *testing.T) {
+	p := policy.Load("testdata/registry")
+	for repo, want := range loadCases(t).Protected {
+		if got := p.Protected(repo); !slices.Equal(got, want) {
+			t.Errorf("Protected(%q) = %v, want %v", repo, got, want)
 		}
 	}
 }

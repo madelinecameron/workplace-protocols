@@ -27,6 +27,17 @@ class PolicyTest(unittest.TestCase):
         for text, want in CASES["keywords"].items():
             self.assertEqual(policy.find_hard_stop(text), want)
 
+    def test_repos(self):
+        repos = policy.Policy(TESTDATA / "registry").repos()
+        for repo in CASES["stages"]:
+            self.assertEqual(repo in repos, repo != "someone/unlisted")
+        self.assertEqual(repos, sorted(repos))
+
+    def test_protected(self):
+        p = policy.Policy(TESTDATA / "registry")
+        for repo, want in CASES["protected"].items():
+            self.assertEqual(p.protected(repo), want)
+
 
 if __name__ == "__main__":
     unittest.main()

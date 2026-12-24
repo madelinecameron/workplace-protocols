@@ -98,6 +98,9 @@ protected:
   - tailnet-policy.hujson
   - .github/*
   - scripts/owner-signature
+  - madelinecameron/operator:ops/playbook_check.py
+  - madelinecameron/hermes-scripts:madswell/ladder.py
+  - madelinecameron/hermes-scripts:migrations/*ladder*.sql
 
 # Operator reads its ticket classes here until it reads `actions:` below.
 # `make verify` fails when a class differs from its action.

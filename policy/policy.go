@@ -65,11 +65,16 @@ type action struct {
 
 // Policy is the parsed file. Load never returns nil.
 type Policy struct {
-	err     error
-	repos   map[string]string
-	actions map[string]action
-	order   []string
+	err       error
+	repos     map[string]string
+	actions   map[string]action
+	order     []string
+	protected []string
 }
+
+// Registry is the repo whose files the unqualified entries of `protected:`
+// name. An entry owner/repo:pattern names a file of another repo.
+const Registry = "madelinecameron/registry"
 
 // Load reads <registry>/ops/review-policy.yaml. When it cannot, the Policy
 // answers "ask" to every May and Err says why.
@@ -88,7 +93,8 @@ func (p *Policy) read(path string) error {
 		Repos map[string]struct {
 			Stage string `yaml:"stage"`
 		} `yaml:"repos"`
-		Actions yaml.Node `yaml:"actions"`
+		Actions   yaml.Node `yaml:"actions"`
+		Protected []string  `yaml:"protected"`
 	}
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		return err
@@ -100,6 +106,7 @@ func (p *Policy) read(path string) error {
 	for repo, r := range doc.Repos {
 		p.repos[repo] = r.Stage
 	}
+	p.protected = doc.Protected
 	p.actions = map[string]action{}
 	for i := 0; i+1 < len(doc.Actions.Content); i += 2 {
 		var a action
@@ -125,12 +132,44 @@ func (p *Policy) Stage(repo string) string {
 	return "live"
 }
 
+// Repos lists the repos in the file's `repos:`, sorted.
+func (p *Policy) Repos() []string {
+	out := make([]string, 0, len(p.repos))
+	for r := range p.repos {
+		out = append(out, r)
+	}
+	slices.Sort(out)
+	return out
+}
+
 // HardStops lists the hard stops in file order.
 func (p *Policy) HardStops() []HardStop {
 	var out []HardStop
 	for _, name := range p.order {
 		if text := p.actions[name].HardStop; text != "" {
 			out = append(out, HardStop{name, text})
+		}
+	}
+	return out
+}
+
+// Protected lists the `protected:` patterns for the repo's files, in file
+// order: a change to a matching file waits for the owner. A pattern is a shell
+// glob, matched as Python's fnmatch.fnmatchcase matches it, so `*` crosses
+// `/`. An entry narrowed to a key with `#` names part of a file, so it is left
+// out.
+func (p *Policy) Protected(repo string) []string {
+	var out []string
+	for _, e := range p.protected {
+		if strings.Contains(e, "#") {
+			continue
+		}
+		r, pattern, ok := strings.Cut(e, ":")
+		if !ok {
+			r, pattern = Registry, e
+		}
+		if strings.EqualFold(r, repo) {
+			out = append(out, pattern)
 		}
 	}
 	return out
@@ -201,13 +240,16 @@ func (p *Policy) stopNaming(target string) string {
 	return ""
 }
 
+// keywords: the standing permissions of 2026-12-23 let agents handle keys for
+// the company's own services, create a machine and adopt a repo, so those do
+// not match. A key of a customer, a bank, Stripe or the owner still does.
 var keywords = regexp.MustCompile(`(?i)\b(` +
 	`billing|invoice|payment|budget|paid (account|plan)|provision\w*` +
-	`|credentials?|secrets?|api keys?|rotat\w+ (the |a )?(key|token|secret)|revok\w+|oauth` +
+	`|customers?|bank\w*|stripe|personal accounts?|oauth|consent screens?|sign-?in screens?` +
 	`|drop (the )?(database|table|role)|delete (the )?backups?|destructive migration` +
-	`|feature flag|rollout|tailnet polic\w+|tailnet-policy|restart vault` +
+	`|feature flag|rollout|tailnet polic\w+|tailnet-policy|restart\w* vault` +
 	`|DELEGATION\.md|review-policy\.yaml` +
-	`|send (an )?email|customers?` +
+	`|send (an )?email` +
 	`)\b`)
 
 // FindHardStop is the first hard-stop phrase in an issue's title and body, or
