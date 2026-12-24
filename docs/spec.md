@@ -88,5 +88,5 @@ CI (`.github/workflows/test.yml`) runs the same steps as `verify-full`;
   them.
 - Whether outside users are expected or supported beyond the MIT license and
   `SECURITY.md` ("only the latest release gets fixes").
-- How releases are cut. Tags exist (latest `v0.9.1`), but the repo has no
-  release process or changelog.
+- Whether a changelog is wanted. `fleet-release.yml` tags a release when a
+  `feat` or `fix` changes the CLI, and `release.yml` publishes its binaries.
