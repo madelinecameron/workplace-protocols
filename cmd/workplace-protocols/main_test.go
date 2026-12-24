@@ -104,6 +104,7 @@ func TestPolicyMayMatchesCases(t *testing.T) {
 			Registry string          `json:"registry"`
 			Action   string          `json:"action"`
 			Target   string          `json:"target"`
+			Proof    []string        `json:"proof"`
 			Want     json.RawMessage `json:"want"`
 		} `json:"cases"`
 	}
@@ -114,7 +115,7 @@ func TestPolicyMayMatchesCases(t *testing.T) {
 		t.Run(c.Name, func(t *testing.T) {
 			var out, errOut bytes.Buffer
 			dir := "../../policy/testdata/" + c.Registry
-			args := []string{"policy", "may", c.Action, c.Target, "-registry", dir, "-json"}
+			args := []string{"policy", "may", c.Action, c.Target, "-registry", dir, "-json", "-proof", strings.Join(c.Proof, ",")}
 			err := run(args, &out, &errOut)
 			var want map[string]any
 			if err := json.Unmarshal(c.Want, &want); err != nil {

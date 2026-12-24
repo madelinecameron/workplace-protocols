@@ -5,7 +5,7 @@
 //	workplace-protocols [-f file] [-role r] [-values file] render claude|codex
 //	workplace-protocols [-f file] [-role r] servers [-json]
 //	workplace-protocols [-f file] list -json
-//	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-limits-met]
+//	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-proof a,b] [-limits-met]
 //	workplace-protocols policy stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
 //	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts]
 package main

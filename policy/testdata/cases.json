@@ -51,12 +51,46 @@
    "registry": "registry",
    "action": "issue-service-key",
    "target": "litellm",
+   "proof": [
+    "cap"
+   ],
    "want": {
     "allowed": true,
     "tier": "act_notify",
     "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
     "check_limits": true,
     "reason": "Issue, replace and revoke keys for the company's own services is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "issue-service-key litellm without cap",
+   "registry": "registry",
+   "action": "issue-service-key",
+   "target": "litellm",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": false,
+    "reason": "a LiteLLM key needs a monthly cap",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "issue-service-key for Stripe",
+   "registry": "registry",
+   "action": "issue-service-key",
+   "target": "stripe",
+   "proof": [
+    "cap"
+   ],
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": false,
+    "reason": "stripe is not a key of the company's own services",
     "hard_stop": ""
    }
   },
@@ -75,16 +109,72 @@
    }
   },
   {
+   "name": "create-machine that costs money without spending",
+   "registry": "registry",
+   "action": "create-machine",
+   "target": "worker-3",
+   "proof": [
+    "costs-money"
+   ],
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "check_limits": false,
+    "reason": "a machine that costs money needs the spending permission",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-machine that costs money with spending",
+   "registry": "registry",
+   "action": "create-machine",
+   "target": "worker-3",
+   "proof": [
+    "costs-money",
+    "spending"
+   ],
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission",
+    "check_limits": true,
+    "reason": "Create a machine is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
    "name": "drop-database inside",
    "registry": "registry",
    "action": "drop-database",
    "target": "foreman",
+   "proof": [
+    "ticket",
+    "backup"
+   ],
    "want": {
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
     "check_limits": true,
     "reason": "Drop a database is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "drop-database without ticket or backup",
+   "registry": "registry",
+   "action": "drop-database",
+   "target": "foreman",
+   "proof": [
+    "ticket"
+   ],
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
+    "check_limits": false,
+    "reason": "a database is dropped only when an approved ticket names it, after a checked backup",
     "hard_stop": ""
    }
   },
@@ -159,10 +249,75 @@
    }
   },
   {
+   "name": "adopt-repo in an unlisted repo",
+   "registry": "registry",
+   "action": "adopt-repo",
+   "target": "someone/unlisted",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Any repo the company owns",
+    "check_limits": false,
+    "reason": "someone/unlisted is not a repo the company owns",
+    "hard_stop": ""
+   }
+  },
+  {
    "name": "create-private-repo inside",
    "registry": "registry",
    "action": "create-private-repo",
    "target": "madelinecameron/new-repo",
+   "proof": [
+    "ticket"
+   ],
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": true,
+    "reason": "Create a private GitHub repo is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo in an unlisted repo",
+   "registry": "registry",
+   "action": "create-private-repo",
+   "target": "someone/unlisted",
+   "proof": [
+    "ticket"
+   ],
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": false,
+    "reason": "someone/unlisted is not a repo the company owns",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo without ticket or signature",
+   "registry": "registry",
+   "action": "create-private-repo",
+   "target": "madelinecameron/new-repo",
+   "want": {
+    "allowed": false,
+    "tier": "ask",
+    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
+    "check_limits": false,
+    "reason": "a private repo needs an approved ticket or a change signed by an owner machine",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "create-private-repo signed",
+   "registry": "registry",
+   "action": "create-private-repo",
+   "target": "madelinecameron/new-repo",
+   "proof": [
+    "signed"
+   ],
    "want": {
     "allowed": true,
     "tier": "act_notify",
@@ -800,7 +955,11 @@
     "check_limits": true,
     "reason": "Drop a database is allowed",
     "hard_stop": ""
-   }
+   },
+   "proof": [
+    "ticket",
+    "backup"
+   ]
   },
   {
    "name": "start-bug-fix in a live repo",
@@ -831,20 +990,6 @@
    }
   },
   {
-   "name": "adopt-repo in an unlisted repo",
-   "registry": "registry",
-   "action": "adopt-repo",
-   "target": "someone/unlisted",
-   "want": {
-    "allowed": true,
-    "tier": "act_notify",
-    "limits": "Any repo the company owns",
-    "check_limits": true,
-    "reason": "Adopt a repo into factory is allowed",
-    "hard_stop": ""
-   }
-  },
-  {
    "name": "create-machine for an internal machine",
    "registry": "registry",
    "action": "create-machine",
@@ -869,20 +1014,6 @@
     "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
     "check_limits": true,
     "reason": "Issue, replace and revoke keys for the company's own services is allowed",
-    "hard_stop": ""
-   }
-  },
-  {
-   "name": "create-private-repo in unlisted repo",
-   "registry": "registry",
-   "action": "create-private-repo",
-   "target": "someone/unlisted",
-   "want": {
-    "allowed": true,
-    "tier": "act_notify",
-    "limits": "Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner",
-    "check_limits": true,
-    "reason": "Create a private GitHub repo is allowed",
     "hard_stop": ""
    }
   },
