@@ -182,7 +182,8 @@ func ask(reason string) Decision { return Decision{Tier: "ask", Reason: reason} 
 // whichever the action's scope and except list are written in. The proof is
 // what the caller has shown: "ticket" (an approved ticket names it), "signed"
 // (a change signed by an owner machine), "backup" (a checked backup), "cap"
-// (the key has a monthly cap), "costs-money" and "spending" (the spending
+// (the key has a monthly cap), "own-service" (the key is for one of the company's own
+// services, not a customer, bank, Stripe or personal one), "costs-money" and "spending" (the spending
 // permission covers it). limitRefusal refuses the five actions whose limits
 // the proof does not meet. The rest of the limits, in words, are returned for
 // the caller to check.
@@ -235,7 +236,9 @@ func (p *Policy) May(name, target string, proof ...string) Decision {
 	if a.Does != "" {
 		reason = a.Does + " is allowed"
 	}
-	return Decision{Allowed: true, Tier: a.Ceiling, Limits: a.Limits, CheckLimits: a.Limits != "", Reason: reason}
+	// adopt-repo and drop-database have no limit left that limitRefusal did not check.
+	checked := name == "adopt-repo" || name == "drop-database"
+	return Decision{Allowed: true, Tier: a.Ceiling, Limits: a.Limits, CheckLimits: a.Limits != "" && !checked, Reason: reason}
 }
 
 // limitRefusal is why the proof does not meet the limit of adopt-repo,
@@ -252,8 +255,8 @@ func limitRefusal(name, target string, proof []string) string {
 		return "a private repo needs an approved ticket or a change signed by an owner machine"
 	case name == "drop-database" && (!has("ticket") || !has("backup")):
 		return "a database is dropped only when an approved ticket names it, after a checked backup"
-	case name == "issue-service-key" && FindHardStop(target) != "":
-		return fmt.Sprintf("%s is not a key of the company's own services", target)
+	case name == "issue-service-key" && !has("own-service"):
+		return fmt.Sprintf("%s is not shown to be a key of the company's own services", target)
 	case name == "issue-service-key" && target == "litellm" && !has("cap"):
 		return "a LiteLLM key needs a monthly cap"
 	case name == "create-machine" && has("costs-money") && !has("spending"):

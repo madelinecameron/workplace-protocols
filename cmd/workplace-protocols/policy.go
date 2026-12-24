@@ -25,7 +25,7 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 	flags.SetOutput(stderr)
 	registry := flags.String("registry", os.Getenv(envRegistry), "registry `checkout`; else $"+envRegistry)
 	asJSON := flags.Bool("json", false, "print the answer as JSON")
-	proof := flags.String("proof", "", "comma-separated proof the caller has: ticket, signed, backup, cap, costs-money, spending")
+	proof := flags.String("proof", "", "comma-separated proof the caller has: ticket, signed, backup, cap, own-service, costs-money, spending")
 	limitsMet := flags.Bool("limits-met", false, "the caller has proved the action's worded limits are met")
 	// Flags may come before or after the positional arguments.
 	var rest []string

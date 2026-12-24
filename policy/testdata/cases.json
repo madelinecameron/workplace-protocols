@@ -52,7 +52,25 @@
    "action": "issue-service-key",
    "target": "litellm",
    "proof": [
-    "cap"
+    "cap",
+    "own-service"
+   ],
+   "want": {
+    "allowed": true,
+    "tier": "act_notify",
+    "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
+    "check_limits": true,
+    "reason": "Issue, replace and revoke keys for the company's own services is allowed",
+    "hard_stop": ""
+   }
+  },
+  {
+   "name": "issue-service-key for an own service named billing",
+   "registry": "registry",
+   "action": "issue-service-key",
+   "target": "billing-sync",
+   "proof": [
+    "own-service"
    ],
    "want": {
     "allowed": true,
@@ -75,13 +93,16 @@
     "check_limits": false,
     "reason": "a LiteLLM key needs a monthly cap",
     "hard_stop": ""
-   }
+   },
+   "proof": [
+    "own-service"
+   ]
   },
   {
-   "name": "issue-service-key for Stripe",
+   "name": "issue-service-key for a customer key",
    "registry": "registry",
    "action": "issue-service-key",
-   "target": "stripe",
+   "target": "acme-customer-key",
    "proof": [
     "cap"
    ],
@@ -90,7 +111,7 @@
     "tier": "ask",
     "limits": "Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it",
     "check_limits": false,
-    "reason": "stripe is not a key of the company's own services",
+    "reason": "acme-customer-key is not shown to be a key of the company's own services",
     "hard_stop": ""
    }
   },
@@ -156,7 +177,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
-    "check_limits": true,
+    "check_limits": false,
     "reason": "Drop a database is allowed",
     "hard_stop": ""
    }
@@ -243,7 +264,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Any repo the company owns",
-    "check_limits": true,
+    "check_limits": false,
     "reason": "Adopt a repo into factory is allowed",
     "hard_stop": ""
    }
@@ -952,7 +973,7 @@
     "allowed": true,
     "tier": "act_notify",
     "limits": "Only when a ticket the owner approved names that database, and after a backup that was checked",
-    "check_limits": true,
+    "check_limits": false,
     "reason": "Drop a database is allowed",
     "hard_stop": ""
    },
@@ -1015,7 +1036,10 @@
     "check_limits": true,
     "reason": "Issue, replace and revoke keys for the company's own services is allowed",
     "hard_stop": ""
-   }
+   },
+   "proof": [
+    "own-service"
+   ]
   },
   {
    "name": "issue-service-key with the file missing",
