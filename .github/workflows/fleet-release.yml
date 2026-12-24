@@ -1,8 +1,9 @@
 name: fleet release
 
 # When the tests pass on main, a feat or fix since the last tag that changed
-# the tool tags the next version, and dotfiles pins it (madelinecameron/factory
-# ci/release).
+# the tool releases the next version, and dotfiles pins it
+# (madelinecameron/factory ci/release). The tag goes on the commit this job
+# checks out: the tested one, also when main has moved on.
 on:
   workflow_run:
     workflows: [test]
