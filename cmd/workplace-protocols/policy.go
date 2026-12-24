@@ -15,7 +15,7 @@ import (
 // envRegistry names the registry checkout that `policy` reads.
 const envRegistry = "WORKPLACE_PROTOCOLS_REGISTRY"
 
-const policyUsage = "usage: policy may <action> <target> [-limits-met] | stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop (text on stdin); flags -registry checkout, -json"
+const policyUsage = "usage: policy may <action> <target> [-proof a,b] [-limits-met] | stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop (text on stdin); flags -registry checkout, -json"
 
 // policyArgs is how many words each policy command takes, its name included.
 var policyArgs = map[string]int{"may": 3, "stage": 2, "repos": 1, "hard-stops": 1, "protected": 2, "tiers": 1, "find-hard-stop": 1}
@@ -25,6 +25,7 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 	flags.SetOutput(stderr)
 	registry := flags.String("registry", os.Getenv(envRegistry), "registry `checkout`; else $"+envRegistry)
 	asJSON := flags.Bool("json", false, "print the answer as JSON")
+	proof := flags.String("proof", "", "comma-separated proof the caller has: ticket, signed, backup, cap, own-service, costs-money, spending")
 	limitsMet := flags.Bool("limits-met", false, "the caller has proved the action's worded limits are met")
 	// Flags may come before or after the positional arguments.
 	var rest []string
@@ -55,7 +56,7 @@ func policyCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 		_, err = fmt.Fprintln(stdout, policy.FindHardStop(string(text)))
 		return err
 	case "may":
-		return may(policy.Load(*registry), rest[1], rest[2], *asJSON, *limitsMet, stdout)
+		return may(policy.Load(*registry), rest[1], rest[2], *asJSON, *limitsMet, *proof, stdout)
 	}
 	// stage, repos, protected and hard-stops refuse a file they cannot read, so that
 	// a caller never takes "no hard stops" or "nothing protected" from it.
@@ -105,8 +106,8 @@ func printList(stdout io.Writer, asJSON bool, items []string) error {
 	return err
 }
 
-func may(p *policy.Policy, action, target string, asJSON, limitsMet bool, stdout io.Writer) error {
-	d := p.May(action, target)
+func may(p *policy.Policy, action, target string, asJSON, limitsMet bool, proof string, stdout io.Writer) error {
+	d := p.May(action, target, strings.FieldsFunc(proof, func(r rune) bool { return r == ',' })...)
 	if asJSON {
 		if err := json.NewEncoder(stdout).Encode(d); err != nil {
 			return err

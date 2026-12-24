@@ -21,6 +21,7 @@ type Cases struct {
 		Registry string          `json:"registry"`
 		Action   string          `json:"action"`
 		Target   string          `json:"target"`
+		Proof    []string        `json:"proof"`
 		Want     policy.Decision `json:"want"`
 	} `json:"cases"`
 }
@@ -41,7 +42,7 @@ func loadCases(t *testing.T) Cases {
 func TestMay(t *testing.T) {
 	for _, c := range loadCases(t).Cases {
 		t.Run(c.Name, func(t *testing.T) {
-			got := policy.Load(filepath.Join("testdata", c.Registry)).May(c.Action, c.Target)
+			got := policy.Load(filepath.Join("testdata", c.Registry)).May(c.Action, c.Target, c.Proof...)
 			if got != c.Want {
 				t.Errorf("May(%q, %q) = %+v, want %+v", c.Action, c.Target, got, c.Want)
 			}

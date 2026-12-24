@@ -48,6 +48,24 @@ def _decision(allowed=False, tier="ask", limits="", reason="", hard_stop=""):
     }
 
 
+def _limit_refusal(name, target, proof):
+    """Why the proof does not meet the limit of the five actions, or ""."""
+    owner = REGISTRY.split("/")[0]
+    if name in ("adopt-repo", "create-private-repo") and not target.startswith(owner + "/"):
+        return f"{target} is not a repo the company owns"
+    if name == "create-private-repo" and "ticket" not in proof and "signed" not in proof:
+        return "a private repo needs an approved ticket or a change signed by an owner machine"
+    if name == "drop-database" and not ("ticket" in proof and "backup" in proof):
+        return "a database is dropped only when an approved ticket names it, after a checked backup"
+    if name == "issue-service-key" and "own-service" not in proof:
+        return f"{target} is not shown to be a key of the company's own services"
+    if name == "issue-service-key" and target == "litellm" and "cap" not in proof:
+        return "a LiteLLM key needs a monthly cap"
+    if name == "create-machine" and "costs-money" in proof and "spending" not in proof:
+        return "a machine that costs money needs the spending permission"
+    return ""
+
+
 class Policy:
     def __init__(self, registry):
         """Read <registry>/ops/review-policy.yaml. `err` is why it could not be read, or None."""
@@ -94,12 +112,15 @@ class Policy:
                 out.append(pattern)
         return out
 
-    def may(self, name, target):
+    def may(self, name, target, proof=()):
         """Whether an agent may take the action on the target.
 
         The target is a repo (owner/repo), a repo and path (owner/repo:path) or a
         machine name. The limits the file only describes in words are returned
-        for the caller to check.
+        for the caller to check. `proof` is what the caller has shown: "ticket",
+        "signed", "backup", "cap", "own-service", "costs-money", "spending". The five actions
+        adopt-repo, create-private-repo, drop-database, issue-service-key and
+        create-machine are refused when it does not meet their limit.
         """
         if self.err:
             return _decision(reason=FILE + " is missing or invalid")
@@ -127,7 +148,12 @@ class Policy:
         guard = a.get("guard")
         if guard and not guard.get("live"):
             return _decision(limits=limits, reason="its guard is not live: " + guard.get("what", ""))
+        why = _limit_refusal(name, target, proof)
+        if why:
+            return _decision(limits=limits, reason=why)
         does = a.get("does")
-        return _decision(
-            True, a["ceiling"], limits, (does + " is allowed") if does else name + " is allowed"
-        )
+        d = _decision(True, a["ceiling"], limits, (does + " is allowed") if does else name + " is allowed")
+        # adopt-repo and drop-database have no limit left that _limit_refusal did not check.
+        if name in ("adopt-repo", "drop-database"):
+            d["check_limits"] = False
+        return d

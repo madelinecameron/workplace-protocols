@@ -179,9 +179,15 @@ func ask(reason string) Decision { return Decision{Tier: "ask", Reason: reason} 
 
 // May says whether an agent may take the action on the target. The target is
 // a repo (owner/repo), a repo and path (owner/repo:path) or a machine name,
-// whichever the action's scope and except list are written in. The limits the
-// file only describes in words are returned for the caller to check.
-func (p *Policy) May(name, target string) Decision {
+// whichever the action's scope and except list are written in. The proof is
+// what the caller has shown: "ticket" (an approved ticket names it), "signed"
+// (a change signed by an owner machine), "backup" (a checked backup), "cap"
+// (the key has a monthly cap), "own-service" (the key is for one of the company's own
+// services, not a customer, bank, Stripe or personal one), "costs-money" and "spending" (the spending
+// permission covers it). limitRefusal refuses the five actions whose limits
+// the proof does not meet. The rest of the limits, in words, are returned for
+// the caller to check.
+func (p *Policy) May(name, target string, proof ...string) Decision {
 	if p.err != nil {
 		return ask(File + " is missing or invalid")
 	}
@@ -222,11 +228,41 @@ func (p *Policy) May(name, target string) Decision {
 	if g := a.Guard; g != nil && !g.Live {
 		return denied("its guard is not live: " + g.What)
 	}
+	if why := limitRefusal(name, target, proof); why != "" {
+		d := denied(why)
+		return d
+	}
 	reason := name + " is allowed"
 	if a.Does != "" {
 		reason = a.Does + " is allowed"
 	}
-	return Decision{Allowed: true, Tier: a.Ceiling, Limits: a.Limits, CheckLimits: a.Limits != "", Reason: reason}
+	// adopt-repo and drop-database have no limit left that limitRefusal did not check.
+	checked := name == "adopt-repo" || name == "drop-database"
+	return Decision{Allowed: true, Tier: a.Ceiling, Limits: a.Limits, CheckLimits: a.Limits != "" && !checked, Reason: reason}
+}
+
+// limitRefusal is why the proof does not meet the limit of adopt-repo,
+// create-private-repo, drop-database, issue-service-key or create-machine, or
+// "" when it does or the action is another.
+func limitRefusal(name, target string, proof []string) string {
+	has := func(what string) bool { return slices.Contains(proof, what) }
+	owner, _, _ := strings.Cut(Registry, "/")
+	if (name == "adopt-repo" || name == "create-private-repo") && !strings.HasPrefix(target, owner+"/") {
+		return fmt.Sprintf("%s is not a repo the company owns", target)
+	}
+	switch {
+	case name == "create-private-repo" && !has("ticket") && !has("signed"):
+		return "a private repo needs an approved ticket or a change signed by an owner machine"
+	case name == "drop-database" && (!has("ticket") || !has("backup")):
+		return "a database is dropped only when an approved ticket names it, after a checked backup"
+	case name == "issue-service-key" && !has("own-service"):
+		return fmt.Sprintf("%s is not shown to be a key of the company's own services", target)
+	case name == "issue-service-key" && target == "litellm" && !has("cap"):
+		return "a LiteLLM key needs a monthly cap"
+	case name == "create-machine" && has("costs-money") && !has("spending"):
+		return "a machine that costs money needs the spending permission"
+	}
+	return ""
 }
 
 // stopNaming is the first hard stop whose text mentions the target, such as

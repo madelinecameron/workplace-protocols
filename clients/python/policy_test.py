@@ -12,7 +12,7 @@ class PolicyTest(unittest.TestCase):
     def test_may(self):
         for c in CASES["cases"]:
             with self.subTest(c["name"]):
-                got = policy.Policy(TESTDATA / c["registry"]).may(c["action"], c["target"])
+                got = policy.Policy(TESTDATA / c["registry"]).may(c["action"], c["target"], c.get("proof", []))
                 self.assertEqual(got, c["want"])
 
     def test_stage_and_hard_stops(self):
