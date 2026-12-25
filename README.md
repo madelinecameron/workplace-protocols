@@ -23,9 +23,9 @@ Requires Go 1.26.
 |---|---|
 | [`discovery`](#set-up-the-manifest) | Loads the manifest, one YAML file every machine reads, and looks up services in it by name. |
 | [`tools`](#declare-mcp-servers) | Reads the `toolchain` and `mcp` sections and renders MCP client config for Claude Code and Codex. |
-| [`sources`](#read-from-allowlisted-mcp-servers) | An MCP client that only calls tools you allowlisted, and only if the server marks them read-only. |
+| [`sources`](#read-from-allowlisted-mcp-servers) | An MCP client that only calls tools you allowlisted. Each must be marked `readOnlyHint: true` by default; a source with `trust: "grants"` skips that check. |
 | [`agentid`](#name-agents) | Canonical addresses for agents, people and roles: `agent:scout`, `human:alice`, `role:owner/acme`. |
-| [`repoid`](#name-repositories) | One id per repository, whether it was cloned over SSH or HTTPS, and wherever it lives. |
+| [`repoid`](#name-repositories) | One id per repository, whether cloned over SSH or HTTPS and wherever it lives, when clones share a remote; a repository with no remote gets a path-derived id, so each clone differs. |
 | [`protocol`](docs/protocol.md) | Correlation ids for linking records across systems, as CloudEvents attributes. [outcomes.md](docs/outcomes.md) defines how reports read outcomes from them, and the opt-in [`outcome`](docs/protocol.md#measuring-outcomes) subpackage reduces retried outcome observations into deterministic counts. |
 | [`clients/python`, `clients/typescript`](docs/protocol.md#python-and-typescript-clients) | Dependency-free copies of the `protocol` correlation checks and work references for Python and TypeScript. `clients/python/policy.py` is the `policy` reader and needs PyYAML. |
 | [`metriclabels`](docs/metric-labels.md) | Checks metric samples against bounded label contracts: finite allowlists, series caps and no identifier or content labels. |
@@ -246,8 +246,8 @@ of its reference. Use it when the client won't have those variables, such as a
 Claude Code started from an editor rather than a shell. `render claude` then
 leaves out, and names, any server that still needs a variable.
 
-`servers -json` lists this machine's servers with the variables each still
-needs, and `list -json` prints every entry, including disabled ones, for
+`servers` lists this machine's servers and how each is reached; only
+`servers -json` adds the variables each needs (`needs`, `claude_needs`). `list -json` prints every entry, including disabled ones, for
 whatever writes your docs.
 
 ### Rules for `server:` blocks
