@@ -1,0 +1,216 @@
+{
+  "description": "Correlation reference compatibility cases for protocol v2. Each case gives a JSON object to decode as a Correlation, whether Validate accepts it, and for invalid cases the first field it rejects (wire order: correlationid, causationid, sessionid). Absent keys are omitted optional fields. All samples are ASCII, so the Go byte limit (255 bytes) and the JSON Schema maxLength (255 characters) agree on them.",
+  "version": "2",
+  "cases": [
+    {
+      "name": "work_uuid_root",
+      "valid": true,
+      "input": {
+        "correlationid": "work:3f2b8c1e-6a4d-4e9f-b7c2-5d1a0e9f8b6c"
+      }
+    },
+    {
+      "name": "mail_thread_root",
+      "valid": true,
+      "input": {
+        "correlationid": "mail:thread/01K4Y95DZ7Q6F9F3YB3F3T2Q8Z"
+      }
+    },
+    {
+      "name": "operator_root",
+      "valid": true,
+      "input": {
+        "correlationid": "operator:root/run-0001"
+      }
+    },
+    {
+      "name": "dotted_namespace",
+      "valid": true,
+      "input": {
+        "correlationid": "mail.archive:thread/42"
+      }
+    },
+    {
+      "name": "optional_fields_omitted",
+      "valid": true,
+      "input": {
+        "correlationid": "mail:thread/42"
+      }
+    },
+    {
+      "name": "causation_and_session_populated",
+      "valid": true,
+      "input": {
+        "correlationid": "mail:thread/42",
+        "causationid": "mail:message/7",
+        "sessionid": "session:6cfe473a"
+      }
+    },
+    {
+      "name": "ascii_255_bytes",
+      "valid": true,
+      "input": {
+        "correlationid": "work:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "ascii_255_bytes_in_optional_fields",
+      "valid": true,
+      "input": {
+        "correlationid": "mail:thread/42",
+        "causationid": "work:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "sessionid": "work:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "missing_root",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "causationid": "mail:message/7"
+      }
+    },
+    {
+      "name": "empty_root",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": ""
+      }
+    },
+    {
+      "name": "empty_namespace",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": ":thread/42"
+      }
+    },
+    {
+      "name": "empty_value",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "mail:"
+      }
+    },
+    {
+      "name": "empty_dotted_component",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "mail..archive:thread/42"
+      }
+    },
+    {
+      "name": "trailing_dot_in_namespace",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "mail.:thread/42"
+      }
+    },
+    {
+      "name": "no_separator",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "thread-42"
+      }
+    },
+    {
+      "name": "uppercase_namespace",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "Mail:thread/42"
+      }
+    },
+    {
+      "name": "space_in_value",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "mail:thread 42"
+      }
+    },
+    {
+      "name": "space_in_namespace",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "ma il:thread/42"
+      }
+    },
+    {
+      "name": "tab_in_value",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "mail:thread\t42"
+      }
+    },
+    {
+      "name": "ascii_256_bytes",
+      "valid": false,
+      "field": "correlationid",
+      "input": {
+        "correlationid": "work:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "malformed_causationid",
+      "valid": false,
+      "field": "causationid",
+      "input": {
+        "correlationid": "mail:thread/42",
+        "causationid": "message-7"
+      }
+    },
+    {
+      "name": "empty_value_causationid",
+      "valid": false,
+      "field": "causationid",
+      "input": {
+        "correlationid": "mail:thread/42",
+        "causationid": "mail:"
+      }
+    },
+    {
+      "name": "ascii_256_bytes_causationid",
+      "valid": false,
+      "field": "causationid",
+      "input": {
+        "correlationid": "mail:thread/42",
+        "causationid": "work:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    },
+    {
+      "name": "malformed_sessionid",
+      "valid": false,
+      "field": "sessionid",
+      "input": {
+        "correlationid": "mail:thread/42",
+        "sessionid": "Session:6cfe473a"
+      }
+    },
+    {
+      "name": "tab_in_sessionid",
+      "valid": false,
+      "field": "sessionid",
+      "input": {
+        "correlationid": "mail:thread/42",
+        "sessionid": "session:6cfe\t473a"
+      }
+    },
+    {
+      "name": "ascii_256_bytes_sessionid",
+      "valid": false,
+      "field": "sessionid",
+      "input": {
+        "correlationid": "mail:thread/42",
+        "sessionid": "work:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    }
+  ]
+}

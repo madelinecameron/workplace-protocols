@@ -40,7 +40,7 @@ The module is public under the MIT license, so others can import it too.
 | `sources` | An MCP client over stdio or HTTP that calls only allowlisted tools, and only ones marked `readOnlyHint: true`. Servers that break the rules or can't be reached become blind spots; the rest keep working. | `sources/sources.go`, `sources/config.go` |
 | `agentid` | Parses and normalizes agent, human and role addresses (`agent:scout`, `role:owner/acme`), reads `WORKPLACE_PROTOCOLS_AGENT`, and derives fixed-width ids and session ids. | `agentid/agentid.go` |
 | `repoid` | One id per repository regardless of SSH/HTTPS remote or clone path; `PathID` names one checkout on one machine. | `repoid/repoid.go` |
-| `protocol` | Correlation ids (`correlationid`, `causationid`, `sessionid`) as CloudEvents attributes, each a `namespace:value` reference, with a JSON Schema. See [protocol.md](protocol.md). | `protocol/` |
+| `protocol` | Correlation ids (`correlationid`, `causationid`, `sessionid`) as CloudEvents attributes, each a `namespace:value` reference, with a JSON Schema. See [protocol.md](protocol.md), and [outcomes.md](outcomes.md) for reading outcomes and evidence across services. | `protocol/` |
 | `tailnet` | Parses `tailscale status --json` into nodes with names, tags and online state. | `tailnet/tailnet.go` |
 | `internal/idhash` | The 12-hex-char SHA-256 prefix shared by `agentid` and `repoid`. | `internal/idhash/idhash.go` |
 
@@ -88,5 +88,5 @@ CI (`.github/workflows/test.yml`) runs the same steps as `verify-full`;
   them.
 - Whether outside users are expected or supported beyond the MIT license and
   `SECURITY.md` ("only the latest release gets fixes").
-- How releases are cut. Tags exist (latest `v0.9.1`), but the repo has no
-  release process or changelog.
+- Whether a changelog is wanted. `fleet-release.yml` tags a release when a
+  `feat` or `fix` changes the CLI, and `release.yml` publishes its binaries.

@@ -26,7 +26,10 @@ Requires Go 1.26.
 | [`sources`](#read-from-allowlisted-mcp-servers) | An MCP client that only calls tools you allowlisted, and only if the server marks them read-only. |
 | [`agentid`](#name-agents) | Canonical addresses for agents, people and roles: `agent:scout`, `human:alice`, `role:owner/acme`. |
 | [`repoid`](#name-repositories) | One id per repository, whether it was cloned over SSH or HTTPS, and wherever it lives. |
-| [`protocol`](docs/protocol.md) | Correlation ids for linking records across systems, as CloudEvents attributes. |
+| [`protocol`](docs/protocol.md) | Correlation ids for linking records across systems, as CloudEvents attributes. [outcomes.md](docs/outcomes.md) defines how reports read outcomes from them, and the opt-in [`outcome`](docs/protocol.md#measuring-outcomes) subpackage reduces retried outcome observations into deterministic counts. |
+| [`clients/python`, `clients/typescript`](docs/protocol.md#python-and-typescript-clients) | Dependency-free copies of the `protocol` correlation checks and work references for Python and TypeScript. `clients/python/policy.py` is the `policy` reader and needs PyYAML. |
+| [`metriclabels`](docs/metric-labels.md) | Checks metric samples against bounded label contracts: finite allowlists, series caps and no identifier or content labels. |
+| `policy` | Reads what agents may do from the registry's `ops/review-policy.yaml`: `Load(registry).May(action, target)`, `Stage`, `Repos`, `HardStops`, `Protected(repo)` (the repo's `protected:` path globs), `FindHardStop`. A missing or invalid file answers "ask". `clients/python/policy.py` and `workplace-protocols policy may <action> <target> -json` give the same answers; `workplace-protocols policy stage`, `repos`, `hard-stops`, `protected`, `tiers` and `find-hard-stop` print the rest; `stage`, `repos`, `hard-stops` and `protected` exit non-zero on a file they cannot read. `allowed` with `check_limits` is not a yes: the action has limits in words that the reader did not check, so the caller must prove they are met, or ask. The command exits non-zero for such an answer unless given `-limits-met`. `May` refuses `adopt-repo`, `create-private-repo`, `drop-database`, `issue-service-key` and `create-machine` when the caller's proof (`May`'s extra arguments, `-proof a,b` on the command: `ticket`, `signed`, `backup`, `cap`, `own-service`, `costs-money`, `spending`) does not meet their limit; see `limitRefusal` in `policy/policy.go`. |
 | `tailnet` | Parses `tailscale status --json` into nodes with names, tags and online state. The other packages use it. |
 
 You can use `agentid`, `repoid`, `protocol` and `sources` on their own.
@@ -322,6 +325,37 @@ result, err := set.Call(ctx, "sources__deployer__deployer_overview", nil)
   An HTTP header's value is read from the named environment variable.
 - Tools are offered as `sources__<server>__<tool>`.
 
+## Hide secrets
+
+Package `redact` replaces each secret in a text with `[hidden: <kind>]`:
+
+```go
+text, counts := redact.String(out)          // plain text
+doc, counts, err := redact.JSON(line)       // every string value in a document
+found := redact.Find(out)                   // kind and position, never the value
+```
+
+It knows the token formats of common vendors, private keys, passwords in URLs,
+authorization headers, and random-looking values with a name such as `API_KEY`.
+It leaves hashes, UUIDs, paths and public certificates alone. A random value
+with no name beside it is not hidden, because nothing tells it from a hash.
+
+Programs in other languages run the command:
+
+```sh
+some-command | workplace-protocols redact
+workplace-protocols redact --jsonl          # keep it running, one line in, one out
+```
+
+To hide secrets in tool output before a coding agent reads it, add a
+`PostToolUse` hook. Claude Code runs `workplace-protocols redact --hook claude`
+and Codex runs `workplace-protocols redact --hook codex`. Two things
+stay visible: Claude Code does not let a hook change the output of a command
+that failed, and Codex keeps the original output in its own transcript file.
+
+`redact.Version` goes up with every rule change. Store it beside redacted text
+to know when to scan that text again.
+
 ## Name agents
 
 ```go
@@ -353,7 +387,7 @@ golangci-lint run
 ```
 
 `make verify` runs the format check, vet, lint, tests and build. `make
-verify-full` also validates the protocol fixture and the example servers
+verify-full` also runs the Python and TypeScript client tests, validates the protocol fixture and the example servers
 against their JSON schemas, as CI does. Both write `.verify/summary.md` with
 each step's log beside it.
 

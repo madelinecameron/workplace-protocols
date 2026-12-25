@@ -1,10 +1,13 @@
-// Command workplace-protocols checks a manifest and renders MCP client
-// configuration from it.
+// Command workplace-protocols checks a manifest, renders MCP client
+// configuration from it, and hides secrets in text.
 //
 //	workplace-protocols [-f file] validate
 //	workplace-protocols [-f file] [-role r] [-values file] render claude|codex
 //	workplace-protocols [-f file] [-role r] servers [-json]
 //	workplace-protocols [-f file] list -json
+//	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-proof a,b] [-limits-met]
+//	workplace-protocols policy stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
+//	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts]
 package main
 
 import (
@@ -32,6 +35,22 @@ commands:
   render codex      print [mcp_servers] tables for Codex's config.toml
   servers [-json]   list the MCP servers this machine gets, and how it reaches each
   list -json        print every MCP entry in the manifest, for whatever renders docs
+  policy may <action> <target>
+                    say whether an agent may take the action, from the
+                    registry checkout in -registry or $WORKPLACE_PROTOCOLS_REGISTRY;
+                    -json prints the answer as JSON. Needs no manifest.
+  policy stage <repo> | repos | hard-stops | protected <repo> | tiers
+                    print the repo's stage, the listed repos, the hard stops,
+                    the repo's protected path patterns or the tiers, from the
+                    same file;
+                    -json prints JSON
+  policy find-hard-stop
+                    print the first hard-stop phrase in the text on stdin,
+                    or an empty line
+  redact            copy stdin to stdout with secrets hidden; needs no manifest.
+                    --jsonl keeps one JSON document per line, --hook claude or
+                    --hook codex answers a PostToolUse hook, --counts reports
+                    what was hidden, --version prints the version of the rules
 
 flags:
   -f file       the manifest; else $%s, else %s
@@ -61,6 +80,12 @@ func run(args []string, stdout, stderr io.Writer) error {
 	if flags.NArg() == 0 {
 		flags.Usage()
 		return errors.New("no command")
+	}
+	if flags.Arg(0) == "redact" {
+		return redactCommand(flags.Args()[1:], os.Stdin, stdout, stderr)
+	}
+	if flags.Arg(0) == "policy" {
+		return policyCommand(flags.Args()[1:], os.Stdin, stdout, stderr)
 	}
 
 	manifest, err := discovery.Load(*file)
