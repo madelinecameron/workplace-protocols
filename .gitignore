@@ -1,2 +1,4 @@
 .claude/
 .verify/
+__pycache__/
+*.pyc

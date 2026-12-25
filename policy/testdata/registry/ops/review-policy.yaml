@@ -1,0 +1,315 @@
+# Review policy for factory repos: which review items reach a person.
+# factory-intake and idea-groom read the `repos:` stages from a registry
+# checkout: policy rule 6 in ops/DELEGATION.md lets factory promote bugs and
+# upkeep to agent:ready only in repos at stage internal.
+#
+# review-picker splits each review into items (one finding, one file and line
+# range each) and has TypeSafe Jev score every item low, medium or high risk.
+# An item escalates when its risk meets the repo's threshold:
+#   internal   never: tools only the owner uses. Items go back to the author
+#              or are listed, but nothing pages the owner.
+#   prelaunch  high: a product with no users yet.
+#   live       medium: a product with users.
+# A change to the escalation rules themselves always escalates, whatever the
+# score. Red verify or CI never escalates on its own, and an approve never
+# merges while a check is red.
+#
+# Per repo, optional:
+#   escalate_at: high | medium | never   overrides the stage's threshold.
+#   escalate: [category, ...]            categories that always escalate.
+# A repo missing from this file is treated as live.
+
+repos:
+  madelinecameron/factory: {stage: internal}
+  madelinecameron/house-party: {stage: internal}
+  madelinecameron/security-guard: {stage: internal}
+  6Rhinos/session-memory: {stage: internal}
+  madelinecameron/foreman: {stage: internal}
+  madelinecameron/foreman-vr: {stage: internal}
+  madelinecameron/operations: {stage: internal}
+  madelinecameron/records: {stage: internal}
+  madelinecameron/throughline: {stage: internal}
+  madelinecameron/design: {stage: internal}
+  madelinecameron/doctor: {stage: internal}
+  madelinecameron/activity-hub: {stage: internal}
+  madelinecameron/eight-sleep-mcp: {stage: internal}
+  madelinecameron/hermes-scripts: {stage: internal}
+  madelinecameron/mailbox: {stage: internal}
+  madelinecameron/poppy: {stage: internal}
+  madelinecameron/walls: {stage: internal}
+  # Its playbooks act on live systems, so no agent promotes its tickets.
+  madelinecameron/operator: {stage: live}
+  # It reads all of the owner's email and acts on it, so no agent promotes its tickets.
+  madelinecameron/satchel: {stage: live}
+  # It holds the owner's contacts and can write to their CRM.
+  madelinecameron/rolodex: {stage: live}
+  # It holds the owner's messages and location history.
+  madelinecameron/magic-mirror: {stage: live}
+  madelinecameron/engineering-quality: {stage: internal}
+  madelinecameron/linear: {stage: internal}
+  madelinecameron/promptwatch: {stage: internal}
+  madelinecameron/workplace-protocols: {stage: internal}
+  madelinecameron/slipway: {stage: internal}
+  madelinecameron/radar: {stage: internal}
+  madelinecameron/registry: {stage: internal}
+  madelinecameron/proxmox: {stage: internal}
+  madelinecameron/dotfiles: {stage: internal}
+  madelinecameron/day-queue: {stage: internal}
+  madelinecameron/signals: {stage: internal}
+  madelinecameron/whatcha: {stage: internal}
+  madelinecameron/code-index: {stage: internal}
+  madelinecameron/lightpanda: {stage: internal}
+  madelinecameron/litellm: {stage: internal}
+  # Their bank access is read-only.
+  madelinecameron/cfo: {stage: internal}
+  madelinecameron/finance: {stage: internal}
+  madelinecameron/valetbird: {stage: prelaunch}
+  madelinecameron/rejection-league: {stage: prelaunch}
+  madelinecameron/pantryplan: {stage: prelaunch}
+  madelinecameron/spec-house: {stage: prelaunch}
+  madelinecameron/whimsycal: {stage: prelaunch}
+  madelinecameron/iffnot: {stage: live}
+  clawband/clawband: {stage: live}
+
+# Escalation reasons Vesper may answer without the owner, through a hand-back
+# comment from the factory-intake bot (ops/DELEGATION.md). Each name is a
+# `reason` label of review_picker_escalations_total. Vesper may hand a PR back
+# only when a decision the owner already recorded covers it. Every other
+# reason (protected_path, irreversible_data, money, client_visible,
+# production_infra, public_contract, other) still needs the owner.
+delegable_reasons:
+  - ci
+  - verify
+  - evidence
+  - evidence_mismatch
+  - rounds
+  - merge_failed
+
+# Changes that always escalate to the owner, whoever proposes them. A path is
+# a registry file; a `#` suffix narrows it to one key of one service. The
+# "owner signature" check blocks a pull request that touches one of these, or
+# that changes or removes a listed machine, until an owner machine signs it
+# with `owner-sign`.
+protected:
+  - ops/review-policy.yaml
+  - ops/DELEGATION.md
+  - workplace/prod.yaml#factory-intake.secrets
+  - ops/vault-policies/opsd.hcl
+  - tailnet-policy.hujson
+  - .github/*
+  - scripts/owner-signature
+  - madelinecameron/operator:ops/playbook_check.py
+  - madelinecameron/hermes-scripts:madswell/ladder.py
+  - madelinecameron/hermes-scripts:migrations/*ladder*.sql
+
+# Operator reads its ticket classes here until it reads `actions:` below.
+# `make verify` fails when a class differs from its action.
+operator:
+  enabled: true
+  policy_revision: operator-internal-v1
+  classes:
+    operator-bot.ticket.internal.dependencies:
+      definition_revision: go-module-upkeep-v1
+      ceiling: silent
+      initial_tier: act_notify
+      repositories:
+        madelinecameron/operations:
+          paths: [go.mod, go.sum]
+
+# What an agent may do, and with which limits. This is the one list:
+# scripts/review_policy.py writes the "Standing permissions" and "Hard stops"
+# tables in ops/DELEGATION.md from it, and `make verify` fails when they
+# differ or when an entry has a field not listed here.
+#
+# Each action, by name:
+#   definition_revision  bump it when the action's meaning changes.
+#   ceiling              the freest tier the Hermes ladder may give it:
+#                        ask < act_notify < silent.
+#   initial_tier         the tier a new ladder starts at, at most ceiling.
+#   scope, optional      stage: the repo stage in `repos:` above;
+#                        machine_class: the class of the machine it acts on;
+#                        repositories: {owner/repo: {paths: [...]}}.
+#   except, optional     machine names from the registry it never acts on.
+#   does, optional       what agents may do: a row of a permissions table.
+#   limits, optional     the limit of that row.
+#   guard, optional      {what: ..., live: true|false}. Until the guard is
+#                        live the hard stop applies. A row with a guard goes in
+#                        the second permissions table.
+#   hard_stop, optional  what a hard stop covers: a row of the hard stops table,
+#                        named by the action.
+actions:
+  # Standing permissions the owner gave on 2026-12-23.
+  issue-service-key:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Issue, replace and revoke keys for the company's own services
+    limits: Not the keys of customers, banks, Stripe or the owner's personal accounts. Follow `ops/VAULT.md`. A Tailscale auth key comes from `ops/tailnet-key` and is never stored. A LiteLLM key has a monthly cap, and the PR states it
+  create-machine:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Create a machine
+    limits: Follow `ops/INFRA.md`. A machine that costs money also needs the spending permission
+  drop-database:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Drop a database
+    limits: Only when a ticket the owner approved names that database, and after a backup that was checked
+  start-bug-fix:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Start a bug fix in a product
+    limits: Any stage. A new feature still needs the owner's approval once
+  repair-service:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    except: [vault, proxmox]
+    does: Let Operator repair a service, and add or change a playbook
+    limits: Every step can be undone. A step that deletes data, or that cannot be undone, needs the owner. Not Vault and not the Proxmox host. Two failed tries stop it
+  adopt-repo:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Adopt a repo into factory
+    limits: Any repo the company owns
+  create-private-repo:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Create a private GitHub repo
+    limits: Only for an approved ticket or a change signed by an owner machine. Making a repo public needs the owner
+  spend-money:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Spend money
+    limits: $100 a month in total and $25 for one item
+    guard: {what: A card tool that refuses a payment above either limit, live: false}
+  change-tailnet-policy:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Change `tailnet-policy.hujson`
+    limits: Not when the change makes a rule less restrictive or opens something to the internet
+    guard: {what: A check on the pull request that finds such a change and sends it to the owner, live: false}
+  release-feature:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Turn an approved feature on for customers
+    limits: "In steps: 5%, 25%, then everyone. Off again when errors rise. Not a change to prices, payments or legal text"
+    guard: {what: The release watcher in Operator, live: false}
+  delete-files:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Delete files outside a project
+    limits: Only temporary files and old builds that the agent made itself, through `agent-trash`, so it can be undone. Never a guard, a hook, a log or another session's files
+    guard: {what: The ownership check in `agent-trash`, live: false}
+  create-password:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+    does: Create a password that a person will use
+    limits: It goes in the owner's 1Password, never in chat or mail
+    guard: {what: The 1Password connection, live: false}
+
+  # Operator actions.
+  operator-bot.ticket.internal.dependencies:
+    definition_revision: go-module-upkeep-v1
+    ceiling: silent
+    initial_tier: act_notify
+    scope:
+      stage: internal
+      repositories:
+        madelinecameron/operations:
+          paths: [go.mod, go.sum]
+  # One action for each Operator playbook, named as Operator publishes it to
+  # Hermes. A reversible repair acts from the first day, tells the owner in
+  # the next report and climbs to silent through the Hermes ladder (the owner,
+  # 2026-12-23, on madelinecameron/registry#283).
+  operator-bot.playbook.internal.restart-service:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    scope: {machine_class: internal}
+    except: [vault, proxmox]
+  operator-bot.playbook.internal.redeploy-internal:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    except: [vault, proxmox]
+  operator-bot.playbook.internal.rerun-build:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    except: [vault, proxmox]
+  operator-bot.playbook.internal.restart-hermes-job:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    except: [vault, proxmox]
+  operator-bot.playbook.internal.resume-hermes-job:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    except: [vault, proxmox]
+  operator-bot.playbook.internal.patch-machine:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: act_notify
+    except: [vault, proxmox]
+  # A read-only check a service lists under `checks:` in its registry entry
+  # (madelinecameron/house-party#162). Any agent.
+  run-check:
+    definition_revision: v1
+    ceiling: silent
+    initial_tier: silent
+  # File a ticket. Who may file which tickets is the owner's rule in
+  # madelinecameron/factory#811 (promotion, no feature proposals from workers
+  # and the reviewer) and madelinecameron/factory#840 (signed ticket requests).
+  create-ticket:
+    definition_revision: v1
+    ceiling: act_notify
+    initial_tier: act_notify
+
+  # Hard stops: an agent stops and asks the owner, naming the stop.
+  money:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: Spending, provisioning, a paid account, a budget change, raising the cap on a LiteLLM key, outside the limits above
+  credential:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: A key of a customer, a bank, Stripe or the owner's personal accounts; a sign-in or consent screen that only the owner can complete. Issuing, replacing or revoking a key for the company's own services is not a stop, and neither is the App Store provisioning profile that `slipway` makes for its own builds
+  irreversible_data:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: Dropping a database or role that no approved ticket names, deleting backups, a destructive migration on a live product
+  production:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: Turning a PostHog feature flag on, or widening its rollout, for customers, outside the limits above; a customer-facing change that no approved ticket covers and that isn't behind a flag that is off by default; a second copy of a shared service; restarting Vault or the Proxmox host; a tailnet policy change outside the limits above. Deploying to production with new behaviour behind such a flag is not a stop
+  external:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: A message, post or email to anyone but the owner; submitting an app for App Store or Google Play review, releasing it, or giving a build to external testers. Uploading a build to TestFlight for internal testers is not a stop
+  policy:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: A change to this file or `ops/review-policy.yaml`; releasing a repo from factory. A change to factory's own code, its merge rules included, is not a stop
+  request_clarification:
+    definition_revision: v1
+    ceiling: ask
+    initial_tier: ask
+    hard_stop: The issue is vague on spec and its acceptance cases don't cover the feature. A choice between two ways to build what is specified is not `request_clarification`

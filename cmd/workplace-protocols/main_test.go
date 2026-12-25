@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"reflect"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -87,6 +89,151 @@ func TestServersJSONSeparatesWhatClaudeNeeds(t *testing.T) {
 	for _, r := range rows {
 		if r.Name == "mailbox" && (len(r.Needs) != 1 || len(r.ClaudeNeeds) != 1) {
 			t.Fatalf("mailbox = %+v", r)
+		}
+	}
+}
+
+func TestPolicyMayMatchesCases(t *testing.T) {
+	data, err := os.ReadFile("../../policy/testdata/cases.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases struct {
+		Cases []struct {
+			Name     string          `json:"name"`
+			Registry string          `json:"registry"`
+			Action   string          `json:"action"`
+			Target   string          `json:"target"`
+			Proof    []string        `json:"proof"`
+			Want     json.RawMessage `json:"want"`
+		} `json:"cases"`
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range cases.Cases {
+		t.Run(c.Name, func(t *testing.T) {
+			var out, errOut bytes.Buffer
+			dir := "../../policy/testdata/" + c.Registry
+			args := []string{"policy", "may", c.Action, c.Target, "-registry", dir, "-json", "-proof", strings.Join(c.Proof, ",")}
+			err := run(args, &out, &errOut)
+			var want map[string]any
+			if err := json.Unmarshal(c.Want, &want); err != nil {
+				t.Fatal(err)
+			}
+			if want["check_limits"] == true {
+				if err == nil {
+					t.Fatal("exit 0 without -limits-met")
+				}
+				out.Reset()
+				err = run(append(args, "-limits-met"), &out, &errOut)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			var got map[string]any
+			if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(got, want) {
+				t.Errorf("got %v, want %v", got, want)
+			}
+		})
+	}
+}
+
+func TestPolicyReadsMatchCases(t *testing.T) {
+	data, err := os.ReadFile("../../policy/testdata/cases.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases struct {
+		Stages    map[string]string   `json:"stages"`
+		HardStops []string            `json:"hard_stops"`
+		Protected map[string][]string `json:"protected"`
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	dir := "../../policy/testdata/registry"
+	read := func(args ...string) string {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		if err := run(append([]string{"policy", "-registry", dir}, args...), &out, &errOut); err != nil {
+			t.Fatalf("%v: %v", args, err)
+		}
+		return out.String()
+	}
+	for repo, want := range cases.Stages {
+		if got := read("stage", repo); got != want+"\n" {
+			t.Errorf("stage %s = %q, want %q", repo, got, want)
+		}
+		if got := read("stage", repo, "-json"); got != `"`+want+`"`+"\n" {
+			t.Errorf("stage %s -json = %q, want %q", repo, got, want)
+		}
+	}
+	for repo, want := range cases.Protected {
+		var got []string
+		if err := json.Unmarshal([]byte(read("protected", repo, "-json")), &got); err != nil {
+			t.Fatal(err)
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("protected %s = %v, want %v", repo, got, want)
+		}
+	}
+	var stops []struct{ Name, Text string }
+	if err := json.Unmarshal([]byte(read("hard-stops", "-json")), &stops); err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, s := range stops {
+		names = append(names, s.Name)
+	}
+	if !reflect.DeepEqual(names, cases.HardStops) {
+		t.Errorf("hard-stops = %v, want %v", names, cases.HardStops)
+	}
+	var repos []string
+	if err := json.Unmarshal([]byte(read("repos", "-json")), &repos); err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Contains(repos, "madelinecameron/valetbird") || slices.Contains(repos, "someone/unlisted") {
+		t.Errorf("repos = %v", repos)
+	}
+	if got := read("tiers"); got != "ask\nact_notify\nsilent\n" {
+		t.Errorf("tiers = %q", got)
+	}
+	var out bytes.Buffer
+	if err := run([]string{"policy", "-registry", "no-such-dir", "hard-stops"}, &out, &out); err == nil {
+		t.Error("hard-stops read a missing file without an error")
+	}
+}
+
+func TestPolicyFindHardStopMatchesCases(t *testing.T) {
+	data, err := os.ReadFile("../../policy/testdata/cases.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cases struct {
+		Keywords map[string]string `json:"keywords"`
+	}
+	if err := json.Unmarshal(data, &cases); err != nil {
+		t.Fatal(err)
+	}
+	for text, want := range cases.Keywords {
+		var out bytes.Buffer
+		if err := policyCommand([]string{"find-hard-stop"}, strings.NewReader(text), &out, &out); err != nil {
+			t.Fatal(err)
+		}
+		if out.String() != want+"\n" {
+			t.Errorf("find-hard-stop %q = %q, want %q", text, out.String(), want)
+		}
+		out.Reset()
+		if err := policyCommand([]string{"find-hard-stop", "-json"}, strings.NewReader(text), &out, &out); err != nil {
+			t.Fatal(err)
+		}
+		var got string
+		if err := json.Unmarshal(out.Bytes(), &got); err != nil || got != want {
+			t.Errorf("find-hard-stop -json %q = %q, want %q", text, out.String(), want)
 		}
 	}
 }
