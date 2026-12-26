@@ -59,7 +59,7 @@ func localStart(s string, at int) int {
 	i := at
 	for i > 0 {
 		r, n := utf8.DecodeLastRuneInString(s[:i])
-		if !mailChar(r) && !strings.ContainsRune(".!/#$%&'*+^_\x60{|}~-", r) {
+		if !mailChar(r) && !strings.ContainsRune(".’‐‑!/#$%&'*+^_\x60{|}~-", r) {
 			break
 		}
 		i -= n
