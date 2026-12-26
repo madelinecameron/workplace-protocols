@@ -7,7 +7,7 @@
 //	workplace-protocols [-f file] list -json
 //	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-proof a,b] [-limits-met]
 //	workplace-protocols policy stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
-//	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts]
+//	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts] [--also email]
 package main
 
 import (

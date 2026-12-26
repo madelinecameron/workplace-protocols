@@ -15,6 +15,7 @@ import (
 func redactCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 	flags := flag.NewFlagSet("redact", flag.ContinueOnError)
 	flags.SetOutput(stderr)
+	also := flags.String("also", "", "extra category to hide: email")
 	hook := flags.String("hook", "", "answer a PostToolUse hook of this `client`: claude or codex")
 	jsonl := flags.Bool("jsonl", false, "read and write one JSON document per line")
 	version := flags.Bool("version", false, "print the version of the rules")
@@ -26,6 +27,14 @@ func redactCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 		return fmt.Errorf("redact reads stdin and takes no argument: %q", flags.Arg(0))
 	}
 
+	var profile redact.Profile
+	switch *also {
+	case "":
+	case "email":
+		profile = redact.With(redact.Email)
+	default:
+		return errors.New("unknown redaction category (expected email)")
+	}
 	var total redact.Counts
 	var err error
 	switch {
@@ -33,16 +42,16 @@ func redactCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 		_, err = fmt.Fprintln(stdout, redact.Version)
 		return err
 	case *hook != "":
-		total, err = redactHook(*hook, stdin, stdout)
+		total, err = redactHook(*hook, stdin, stdout, profile)
 	case *jsonl:
-		total, err = redactLines(stdin, stdout)
+		total, err = redactLines(stdin, stdout, profile)
 	default:
 		var text []byte
 		if text, err = io.ReadAll(stdin); err != nil {
 			return err
 		}
 		var hidden string
-		hidden, total = redact.String(string(text))
+		hidden, total = profile.String(string(text))
 		_, err = io.WriteString(stdout, hidden)
 	}
 	if err == nil && *showCounts {
@@ -51,7 +60,7 @@ func redactCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) err
 	return err
 }
 
-func redactLines(stdin io.Reader, stdout io.Writer) (redact.Counts, error) {
+func redactLines(stdin io.Reader, stdout io.Writer, profile redact.Profile) (redact.Counts, error) {
 	total := redact.Counts{}
 	in := bufio.NewReader(stdin)
 	for {
@@ -59,10 +68,10 @@ func redactLines(stdin io.Reader, stdout io.Writer) (redact.Counts, error) {
 		if len(line) > 0 {
 			body := bytes.TrimSuffix(line, []byte("\n"))
 			end := line[len(body):]
-			hidden, counts, err := redact.JSON(body)
+			hidden, counts, err := profile.JSON(body)
 			if err != nil {
 				var text string
-				text, counts = redact.String(string(body))
+				text, counts = profile.String(string(body))
 				hidden = []byte(text)
 			}
 			for kind, n := range counts {
@@ -83,7 +92,7 @@ func redactLines(stdin io.Reader, stdout io.Writer) (redact.Counts, error) {
 
 // redactHook prints the answer that makes the client show the model the tool
 // result without its secrets. It prints nothing when there is no secret.
-func redactHook(client string, stdin io.Reader, stdout io.Writer) (redact.Counts, error) {
+func redactHook(client string, stdin io.Reader, stdout io.Writer, profile redact.Profile) (redact.Counts, error) {
 	if client != "claude" && client != "codex" {
 		return nil, fmt.Errorf("unknown hook client %q: claude or codex", client)
 	}
@@ -96,7 +105,7 @@ func redactHook(client string, stdin io.Reader, stdout io.Writer) (redact.Counts
 	if len(payload.ToolResponse) == 0 {
 		return redact.Counts{}, nil
 	}
-	hidden, counts, err := redact.JSON(payload.ToolResponse)
+	hidden, counts, err := profile.JSON(payload.ToolResponse)
 	if err != nil || len(counts) == 0 {
 		return counts, err
 	}
