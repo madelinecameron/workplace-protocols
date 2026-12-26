@@ -11,13 +11,13 @@ func TestEmailMatches(t *testing.T) {
 	profile := With(Email)
 	for _, addr := range []string{
 		"a@b.co", "user+shop@example.com", "firstname.lastname+tag@mx.example.co.uk",
-		"USER_2@MAIL.EXAMPLE.ORG", "o'neil@example.org", "first-last@test-area.example",
+		"USER_2@MAIL.EXAMPLE.ORG", "o'neil@example.org", "o’neil@example.org", "first‐last@example.org", "first‑last@example.org", "first-last@test-area.example",
 		"a%b@example.org", "customer/ops@example.org", "müller@münchen.de", "δοκιμή@παράδειγμα.ελ", "用户@例子.公司",
 		"alias@xn--bcher-kva.example", "local@example.xn--p1ai", "123@123.example",
 		"a@" + strings.Repeat("x", 63) + ".test", `"first last"@example.com`,
 	} {
 		t.Run(addr, func(t *testing.T) {
-			for _, frame := range [][2]string{{"", ""}, {"✉ < ", " >"}, {"mailto:", "?subject=test"}, {"(", ")."}, {"to=", " status=401"}, {"'", "'"}, {"\t", "\r\n"}, {"[", "]"}, {"<", ">,"}} {
+			for _, frame := range [][2]string{{"", ""}, {"✉ < ", " >"}, {"mailto:", "?subject=test"}, {"(", ")."}, {"‘", "’"}, {"“", "”"}, {"to=", " status=401"}, {"'", "'"}, {"\t", "\r\n"}, {"[", "]"}, {"<", ">,"}} {
 				prefix, suffix := frame[0], frame[1]
 				input := prefix + addr + suffix
 				out, counts := profile.String(input)

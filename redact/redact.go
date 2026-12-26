@@ -16,7 +16,7 @@ import (
 
 // Version goes up with every rule change. A caller that keeps redacted text
 // stores it, and scans that text again when it changes.
-const Version = 3
+const Version = 4
 
 // Category enables extra masking in addition to the secret rules.
 type Category uint8
