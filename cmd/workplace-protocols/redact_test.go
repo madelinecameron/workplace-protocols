@@ -117,3 +117,27 @@ func TestRedactRejectsBadInput(t *testing.T) {
 		}
 	}
 }
+
+func TestRedactEmail(t *testing.T) {
+	addr := "user@example.org"
+	if got := redactOut(t, addr); got != addr {
+		t.Fatal("default changed")
+	}
+	var out, counts bytes.Buffer
+	if err := redactCommand([]string{"--also", "email", "--counts"}, strings.NewReader(addr), &out, &counts); err != nil || out.String() != "[hidden: email]" || counts.String() != "email: 1\n" {
+		t.Fatal(err, out.String(), counts.String())
+	}
+	if got := redactOut(t, `["user@example.org"]`+"\n"+addr, "--jsonl", "--also", "email"); got != `["[hidden: email]"]`+"\n[hidden: email]" {
+		t.Fatal(got)
+	}
+	for _, client := range []string{"claude", "codex"} {
+		got := redactOut(t, `{"tool_response":"user@example.org"}`, "--hook", client, "--also", "email")
+		if strings.Contains(got, addr) || !strings.Contains(got, "[hidden: email]") {
+			t.Fatal(got)
+		}
+	}
+	out.Reset()
+	if err := redactCommand([]string{"--also", "unknown"}, strings.NewReader(addr), &out, io.Discard); err == nil || out.Len() != 0 {
+		t.Fatal("unknown category accepted")
+	}
+}

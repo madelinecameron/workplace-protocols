@@ -340,12 +340,26 @@ authorization headers, and random-looking values with a name such as `API_KEY`.
 It leaves hashes, UUIDs, paths and public certificates alone. A random value
 with no name beside it is not hidden, because nothing tells it from a hash.
 
+Use `redact.With(redact.Email)` to hide email addresses as well. The resulting
+profile has the same `String`, `Find` and `JSON` methods. Secret detection stays
+on for every profile. JSON keys stay unchanged. Store the selected categories
+alongside the rule version when caching results.
+
+Email detection looks for literal addresses with a dotted domain in text.
+It handles Unicode, plus tags and quoted names. It skips URL credentials
+(the password rule still applies), Git remotes with a repository path and
+image scale suffixes such as `icon@2x.png`. Encoded, obfuscated and local-only
+addresses can escape detection. A match does not verify mail delivery.
+
 Programs in other languages run the command:
 
 ```sh
 some-command | workplace-protocols redact
+some-command | workplace-protocols redact --also email --counts
 workplace-protocols redact --jsonl          # keep it running, one line in, one out
 ```
+
+![CLI output with and without email masking](docs/redact-email.png)
 
 To hide secrets in tool output before a coding agent reads it, add a
 `PostToolUse` hook. Claude Code runs `workplace-protocols redact --hook claude`

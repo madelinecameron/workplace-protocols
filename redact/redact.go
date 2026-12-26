@@ -16,9 +16,22 @@ import (
 
 // Version goes up with every rule change. A caller that keeps redacted text
 // stores it, and scans that text again when it changes.
-const Version = 2
+const Version = 3
 
-// Counts is how many secrets were hidden, by kind.
+// Category enables extra masking in addition to the secret rules.
+type Category uint8
+
+const Email Category = 1
+
+// Profile is an immutable choice of extra rules. Its zero value hides secrets.
+type Profile struct{ email bool }
+
+// With selects extra rules for one caller. Secret detection is always on.
+func With(categories ...Category) Profile {
+	return Profile{email: slices.Contains(categories, Email)}
+}
+
+// Counts is how many matches were hidden, by kind.
 type Counts map[string]int
 
 func (c Counts) add(other Counts) {
@@ -40,15 +53,18 @@ func (c Counts) String() string {
 	return b.String()
 }
 
-// Match is where a secret is in a text. It never holds the value.
+// Match is where a match is in a text. It never holds the value.
 type Match struct {
 	Kind       string
 	Start, End int
 }
 
 // String returns s with every secret hidden.
-func String(s string) (string, Counts) {
-	matches := Find(s)
+func String(s string) (string, Counts) { return Profile{}.String(s) }
+
+// String applies secret detection and the selected extra rules.
+func (p Profile) String(s string) (string, Counts) {
+	matches := p.Find(s)
 	counts := Counts{}
 	if len(matches) == 0 {
 		return s, counts
@@ -66,10 +82,16 @@ func String(s string) (string, Counts) {
 }
 
 // Find returns every secret in s, in order and without overlaps.
-func Find(s string) []Match {
+func Find(s string) []Match { return Profile{}.Find(s) }
+
+// Find applies secret detection and the selected extra rules.
+func (p Profile) Find(s string) []Match {
 	var found []Match
 	for _, rule := range rules {
 		found = append(found, rule(s)...)
+	}
+	if p.email {
+		found = appendEmails(found, s)
 	}
 	if len(found) < 2 {
 		return found
@@ -82,7 +104,7 @@ func Find(s string) []Match {
 			merged = append(merged, m)
 			continue
 		}
-		if m.End-m.Start > last.End-last.Start {
+		if m.Kind != "email" && (last.Kind == "email" || m.End-m.Start > last.End-last.Start) {
 			last.Kind = m.Kind
 		}
 		last.End = max(last.End, m.End)
@@ -93,7 +115,10 @@ func Find(s string) []Match {
 // JSON hides secrets in every string value of a JSON document. Keys, numbers,
 // key order and spacing stay as they are. The name of a value counts: a random
 // value under "api_key" is hidden, as it would be in a config file.
-func JSON(doc []byte) ([]byte, Counts, error) {
+func JSON(doc []byte) ([]byte, Counts, error) { return Profile{}.JSON(doc) }
+
+// JSON applies secret detection and the selected extra rules.
+func (p Profile) JSON(doc []byte) ([]byte, Counts, error) {
 	if !json.Valid(doc) {
 		return nil, nil, errors.New("not a JSON document")
 	}
@@ -129,8 +154,9 @@ func JSON(doc []byte) ([]byte, Counts, error) {
 		if err := json.Unmarshal(doc[i:end], &value); err != nil {
 			return nil, nil, err
 		}
-		hidden, n := String(value)
-		if len(n) == 0 && key != "" && isSecretName(key) && isSecretValue(key, ":", value, true) {
+		hidden, n := p.String(value)
+		// A partial address match must never bypass whole-field secret detection.
+		if (len(n) == 0 || n["email"] > 0) && key != "" && isSecretName(key) && isSecretValue(key, ":", value, true) {
 			kind := strings.ToLower(key)
 			hidden, n = "[hidden: "+kind+"]", Counts{kind: 1}
 		}
