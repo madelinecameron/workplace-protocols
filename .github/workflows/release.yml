@@ -21,10 +21,12 @@ jobs:
       - name: Build
         env:
           CGO_ENABLED: "0"
+          TAG: ${{ github.ref_name }}
+          REVISION: ${{ github.sha }}
         run: |
           mkdir dist
           for target in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
-            GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags="-s -w" \
+            GOOS=${target%/*} GOARCH=${target#*/} go build -trimpath -ldflags="-s -w -X main.Version=$TAG -X main.version=$TAG -X main.Revision=$REVISION" \
               -o "dist/workplace-protocols-${target%/*}-${target#*/}" ./cmd/workplace-protocols
           done
           cd dist && sha256sum workplace-protocols-* > checksums.txt
