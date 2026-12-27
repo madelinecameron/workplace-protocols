@@ -35,25 +35,29 @@ func (p Program) Probe(args []string, stdout, stderr io.Writer) (code int, handl
 	if len(args) == 0 || !isProbeFlag(args[0]) {
 		return 0, false
 	}
-	var version, help, asJSON bool
+	var versions, helps, jsons int
 	for _, a := range args {
 		switch a {
 		case "--version", "-version":
-			version = true
+			versions++
 		case "--help", "-help", "-h":
-			help = true
+			helps++
 		case "--json":
-			asJSON = true
+			jsons++
 		default:
 			return p.usageError(stderr, fmt.Sprintf("unexpected argument %q with %s", a, args[0])), true
 		}
 	}
+	// Valid: one version flag with at most one --json, or one help flag alone.
+	asJSON := jsons == 1
 	switch {
-	case version && help:
+	case versions > 0 && helps > 0:
 		return p.usageError(stderr, "--version and --help cannot be combined"), true
-	case help && asJSON:
+	case versions > 1 || helps > 1 || jsons > 1:
+		return p.usageError(stderr, "each probe flag goes once"), true
+	case versions == 0 && helps == 0, helps == 1 && asJSON:
 		return p.usageError(stderr, "--json goes with --version"), true
-	case help:
+	case helps == 1:
 		_, _ = io.WriteString(stdout, p.Usage)
 	case asJSON:
 		out := struct {

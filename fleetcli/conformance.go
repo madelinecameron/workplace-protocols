@@ -33,6 +33,10 @@ func (p Program) Check(run Runner) error {
 		{[]string{"--version", "--help"}, 2, empty, isUsage},
 		{[]string{"--version", "extra"}, 2, empty, isUsage},
 		{[]string{"--help", "--json"}, 2, empty, isUsage},
+		{[]string{"--json"}, 2, empty, isUsage},
+		{[]string{"--version", "--version"}, 2, empty, isUsage},
+		{[]string{"--help", "-h"}, 2, empty, isUsage},
+		{[]string{"--version", "--json", "--json"}, 2, empty, isUsage},
 	}
 	for _, c := range cases {
 		stdout, stderr, code, err := run(c.args)
