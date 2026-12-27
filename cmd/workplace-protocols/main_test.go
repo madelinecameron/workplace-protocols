@@ -4,11 +4,14 @@ import (
 	"bytes"
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/madelinecameron/workplace-protocols/fleetcli"
 )
 
 var example = filepath.Join("..", "..", "examples", "workplace-protocols.yaml")
@@ -235,5 +238,43 @@ func TestPolicyFindHardStopMatchesCases(t *testing.T) {
 		if err := json.Unmarshal(out.Bytes(), &got); err != nil || got != want {
 			t.Errorf("find-hard-stop -json %q = %q, want %q", text, out.String(), want)
 		}
+	}
+}
+
+// buildArtifact builds the command as the release does, stamped with ldflags.
+func buildArtifact(t *testing.T, ldflags string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "workplace-protocols")
+	out, err := exec.Command("go", "build", "-ldflags", ldflags, "-o", path, ".").CombinedOutput()
+	if err != nil {
+		t.Fatalf("go build: %v\n%s", err, out)
+	}
+	return path
+}
+
+func TestArtifactProbes(t *testing.T) {
+	manifest := filepath.Join(t.TempDir(), "wp.yaml")
+	if err := os.WriteFile(manifest, []byte("toolchain:\n  tools:\n    - name: wp\n      version: v9.9.9\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		name, ldflags string
+		want          fleetcli.Program
+	}{
+		{"tag", "-X main.Version=v0.4.2 -X main.version=v0.4.2 -X main.Revision=0123456789abcdef",
+			fleetcli.Program{Name: "workplace-protocols", Version: "v0.4.2", Revision: "0123456789abcdef"}},
+		{"revision pin", "-X main.Version=0123456789ab",
+			fleetcli.Program{Name: "workplace-protocols", Version: "0123456789ab"}},
+		{"unstamped", "-s",
+			fleetcli.Program{Name: "workplace-protocols"}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			c.want.Usage = program().Usage
+			// The desired manifest pin does not change what the artifact reports.
+			r := fleetcli.ExecRunner{Path: buildArtifact(t, c.ldflags), Env: []string{"WORKPLACE_PROTOCOLS_FILE=" + manifest}}
+			if err := c.want.Check(r.Run); err != nil {
+				t.Error(err)
+			}
+		})
 	}
 }

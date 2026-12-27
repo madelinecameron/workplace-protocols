@@ -7,6 +7,7 @@
 //	workplace-protocols [-f file] list -json
 //	workplace-protocols policy may <action> <target> [-registry dir] [-json] [-proof a,b] [-limits-met]
 //	workplace-protocols policy stage <repo> | repos | hard-stops | protected <repo> | tiers | find-hard-stop [-registry dir] [-json]
+//	workplace-protocols --version [--json] | --help | -h
 //	workplace-protocols redact [--hook claude|codex | --jsonl | --version] [--counts] [--also email]
 package main
 
@@ -22,11 +23,21 @@ import (
 	"text/tabwriter"
 
 	"github.com/madelinecameron/workplace-protocols/discovery"
+	"github.com/madelinecameron/workplace-protocols/fleetcli"
 	"github.com/madelinecameron/workplace-protocols/tailnet"
 	"github.com/madelinecameron/workplace-protocols/tools"
 )
 
+// Set by the release build: -X main.Version=<tag> -X main.version=<tag>
+// -X main.Revision=<commit>. An unstamped build reports version dev.
+var (
+	Version  string
+	version  string
+	Revision string
+)
+
 const usage = `usage: workplace-protocols [-f file] [-role r] [-values file] <command>
+       workplace-protocols --version [--json] | --help
 
 commands:
   validate          check the manifest and report every problem
@@ -60,7 +71,23 @@ flags:
                 any server that still needs a variable
 `
 
+func program() fleetcli.Program {
+	v := Version
+	if v == "" {
+		v = version
+	}
+	return fleetcli.Program{
+		Name:     "workplace-protocols",
+		Version:  v,
+		Revision: Revision,
+		Usage:    fmt.Sprintf(usage, discovery.EnvFile, discovery.DefaultPath),
+	}
+}
+
 func main() {
+	if code, ok := program().Probe(os.Args[1:], os.Stdout, os.Stderr); ok {
+		os.Exit(code)
+	}
 	if err := run(os.Args[1:], os.Stdout, os.Stderr); err != nil {
 		fmt.Fprintln(os.Stderr, "workplace-protocols:", err)
 		os.Exit(1)
