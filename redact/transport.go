@@ -13,17 +13,29 @@ var (
 	authCode     = regexp.MustCompile(`(?i)[?&](?:code|ticket|key)=([^&\s#"']+)`)
 )
 
-// SensitiveCell checks a table value against its column name. Preserve
-// configuration placeholders while protecting short passwords and PINs.
+// SensitiveCell checks a potential table entry in unstructured text.
 func SensitiveCell(name, value string) bool {
+	return isSecretName(name) && looksRandom(value) && !placeholder.MatchString(value)
+}
+
+// DatabaseCell also protects short credentials when the database supplies
+// an explicit column name. An inferred text table cannot provide that guarantee.
+func DatabaseCell(name, value string) bool {
+	if notSecret.MatchString(name) {
+		return false
+	}
+	if SensitiveCell(name, value) {
+		return true
+	}
 	if value == "" || placeholder.MatchString(value) {
 		return false
 	}
 	switch strings.ToLower(name) {
-	case "authorization", "proxy-authorization", "cookie", "set-cookie", "session_cookie", "auth_cookie":
+	case "authorization", "proxy-authorization", "cookie", "set-cookie", "session_cookie", "auth_cookie",
+		"access_token", "refresh_token", "api_key", "client_secret":
 		return true
 	}
-	return isSecretName(name) && !notSecret.MatchString(name) && (password.MatchString(name) || looksRandom(value) || isSecretValue(name, ":", value, true))
+	return password.MatchString(name) && isSecretName(name)
 }
 
 func transportSecrets(s string) []Match {

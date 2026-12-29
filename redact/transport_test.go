@@ -19,22 +19,33 @@ func TestTransportSecrets(t *testing.T) {
 		}
 	}
 	for _, name := range []string{"password", "db_password", "api_key", "cookie", "access_token"} {
-		if !SensitiveCell(name, "dA123BA8mK9aoZ491") {
+		if !DatabaseCell(name, "dA123BA8mK9aoZ491") {
 			t.Error(name)
 		}
 	}
 	for _, name := range []string{"job_id", "session_id", "primary_key", "attempt", "status"} {
-		if SensitiveCell(name, "dA123BA8mK9aoZ491") {
+		if DatabaseCell(name, "dA123BA8mK9aoZ491") {
 			t.Error(name)
 		}
 	}
 	for _, value := range []string{"missing", "changeme", "unset"} {
-		if SensitiveCell("password", value) {
+		if SensitiveCell("password", value) || DatabaseCell("password", value) {
 			t.Error(value)
 		}
 	}
 	out, _, err := JSON([]byte(`{"cookie":"sample-value","trace":44}`))
 	if err != nil || string(out) != `{"cookie":"[hidden: cookie]","trace":44}` {
 		t.Fatal(string(out), err)
+	}
+}
+
+func TestCellSource(t *testing.T) {
+	for _, v := range []string{"short", "123456"} {
+		if SensitiveCell("password", v) || !DatabaseCell("password", v) {
+			t.Error(v)
+		}
+		if got, _ := String("password  " + v); got != "password  "+v {
+			t.Error(got)
+		}
 	}
 }
