@@ -10,7 +10,7 @@ import (
 )
 
 var rules = []func(string) []Match{
-	privateKeys, encodedKeys, keyLines, tokens, urlPasswords, authHeaders, assignments, tables, commandFlags,
+	transportSecrets, privateKeys, encodedKeys, keyLines, tokens, urlPasswords, authHeaders, assignments, tables, commandFlags,
 }
 
 // A name that holds a secret, such as API_KEY, db-password or clientSecret.

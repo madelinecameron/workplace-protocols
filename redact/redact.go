@@ -16,7 +16,7 @@ import (
 
 // Version goes up with every rule change. A caller that keeps redacted text
 // stores it, and scans that text again when it changes.
-const Version = 4
+const Version = 5
 
 // Category enables extra masking in addition to the secret rules.
 type Category uint8
@@ -155,6 +155,12 @@ func (p Profile) JSON(doc []byte) ([]byte, Counts, error) {
 			return nil, nil, err
 		}
 		hidden, n := p.String(value)
+		if value != "" && !strings.HasPrefix(value, "[hidden:") {
+			switch strings.ToLower(key) {
+			case "cookie", "set-cookie", "session_cookie", "auth_cookie":
+				hidden, n = "[hidden: cookie]", Counts{"cookie": 1}
+			}
+		}
 		// A partial address match must never bypass whole-field secret detection.
 		if (len(n) == 0 || n["email"] > 0) && key != "" && isSecretName(key) && isSecretValue(key, ":", value, true) {
 			kind := strings.ToLower(key)
