@@ -49,7 +49,9 @@ jobs:
           ref: main
           token: ${{ steps.factory-token.outputs.token }}
           path: .factory
-          sparse-checkout: ci/release
+          sparse-checkout: |
+            ci/release
+            lib/factory
 
       - name: Keep the action checkout out of this repo's tree
         run: echo .factory >> .git/info/exclude
