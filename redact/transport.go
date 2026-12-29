@@ -13,14 +13,17 @@ var (
 	authCode     = regexp.MustCompile(`(?i)[?&](?:code|ticket|key)=([^&\s#"']+)`)
 )
 
-// SensitiveColumn identifies credentials by their field name when a table
-// separates the column headers from the values. IDs used for tracing remain visible.
-func SensitiveColumn(name string) bool {
+// SensitiveCell checks a table value against its column name. Preserve
+// configuration placeholders while protecting short passwords and PINs.
+func SensitiveCell(name, value string) bool {
+	if value == "" || placeholder.MatchString(value) {
+		return false
+	}
 	switch strings.ToLower(name) {
 	case "authorization", "proxy-authorization", "cookie", "set-cookie", "session_cookie", "auth_cookie":
 		return true
 	}
-	return isSecretName(name) && !notSecret.MatchString(name)
+	return isSecretName(name) && !notSecret.MatchString(name) && (password.MatchString(name) || looksRandom(value) || isSecretValue(name, ":", value, true))
 }
 
 func transportSecrets(s string) []Match {

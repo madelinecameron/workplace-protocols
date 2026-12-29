@@ -347,7 +347,7 @@ func tables(s string) []Match {
 		line := s[start:end]
 		if (strings.Contains(line, "  ") || strings.Contains(line, "\t")) && hintsAtSecret(line) {
 			if m := table.FindStringSubmatchIndex(line); m != nil {
-				if v := line[m[2]:m[3]]; looksRandom(v) && !placeholder.MatchString(v) {
+				if SensitiveCell(strings.TrimSpace(line[:m[2]]), line[m[2]:m[3]]) {
 					out = append(out, Match{"credential", start + m[2], start + m[3]})
 				}
 			}
