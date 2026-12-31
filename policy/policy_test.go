@@ -101,3 +101,9 @@ func TestProtected(t *testing.T) {
 		}
 	}
 }
+
+func TestStageWithoutPolicy(t *testing.T) {
+	if got := policy.Load(t.TempDir()).Stage("someone/unlisted"); got != "live" {
+		t.Fatalf("stage without policy = %q", got)
+	}
+}

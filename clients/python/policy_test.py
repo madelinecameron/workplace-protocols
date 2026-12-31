@@ -27,6 +27,9 @@ class PolicyTest(unittest.TestCase):
         for text, want in CASES["keywords"].items():
             self.assertEqual(policy.find_hard_stop(text), want)
 
+    def test_stage_without_policy(self):
+        self.assertEqual(policy.Policy(TESTDATA / "missing").stage("someone/unlisted"), "live")
+
     def test_repos(self):
         repos = policy.Policy(TESTDATA / "registry").repos()
         for repo in CASES["stages"]:
