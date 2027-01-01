@@ -123,13 +123,27 @@ func (p *Policy) read(path string) error {
 // Err is why the file could not be read, or nil.
 func (p *Policy) Err() error { return p.err }
 
-// Stage is the repo's stage in the file. A repo that is not listed, or a file
-// that cannot be read, gives "live".
+// Stage defaults unlisted repositories to internal only after a successful load.
 func (p *Policy) Stage(repo string) string {
-	if s := p.repos[repo]; s != "" {
-		return s
+	if p.err != nil || p.repos == nil {
+		return "live"
 	}
-	return "live"
+	s, listed := p.repos[repo]
+	if !listed {
+		for name, stage := range p.repos {
+			if strings.EqualFold(name, repo) {
+				s, listed = stage, true
+				break
+			}
+		}
+		if !listed {
+			return "internal"
+		}
+	}
+	if s == "" {
+		return "live"
+	}
+	return s
 }
 
 // Repos lists the repos in the file's `repos:`, sorted.

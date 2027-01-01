@@ -3,7 +3,7 @@
   "madelinecameron/workplace-protocols": "internal",
   "madelinecameron/valetbird": "prelaunch",
   "madelinecameron/iffnot": "live",
-  "someone/unlisted": "live"
+  "someone/unlisted": "internal"
  },
  "hard_stops": [
   "money",

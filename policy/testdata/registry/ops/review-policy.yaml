@@ -17,7 +17,7 @@
 # Per repo, optional:
 #   escalate_at: high | medium | never   overrides the stage's threshold.
 #   escalate: [category, ...]            categories that always escalate.
-# A repo missing from this file is treated as live.
+# Unlisted repositories default to internal. List live products explicitly.
 
 repos:
   madelinecameron/factory: {stage: internal}

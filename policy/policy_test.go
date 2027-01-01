@@ -53,6 +53,9 @@ func TestMay(t *testing.T) {
 func TestStageAndHardStops(t *testing.T) {
 	cases := loadCases(t)
 	p := policy.Load("testdata/registry")
+	if got := p.Stage("MadelineCameron/IffNot"); got != "live" {
+		t.Errorf("mixed-case stage = %q, want live", got)
+	}
 	if p.Err() != nil {
 		t.Fatal(p.Err())
 	}
@@ -99,5 +102,11 @@ func TestProtected(t *testing.T) {
 		if got := p.Protected(repo); !slices.Equal(got, want) {
 			t.Errorf("Protected(%q) = %v, want %v", repo, got, want)
 		}
+	}
+}
+
+func TestStageWithoutPolicy(t *testing.T) {
+	if got := policy.Load(t.TempDir()).Stage("someone/unlisted"); got != "live" {
+		t.Fatalf("stage without policy = %q", got)
 	}
 }
