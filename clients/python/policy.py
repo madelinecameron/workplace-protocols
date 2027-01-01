@@ -86,7 +86,9 @@ class Policy:
 
     def stage(self, repo):
         """Default unlisted repositories to internal only after a successful load."""
-        return "live" if self.err else self._repos.get(repo, "internal")
+        if self.err:
+            return "live"
+        return next((stage for name, stage in self._repos.items() if name.casefold() == repo.casefold()), "internal")
 
     def repos(self):
         """The repos in the file's `repos:`, sorted."""

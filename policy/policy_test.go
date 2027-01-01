@@ -53,6 +53,9 @@ func TestMay(t *testing.T) {
 func TestStageAndHardStops(t *testing.T) {
 	cases := loadCases(t)
 	p := policy.Load("testdata/registry")
+	if got := p.Stage("MadelineCameron/IffNot"); got != "live" {
+		t.Errorf("mixed-case stage = %q, want live", got)
+	}
 	if p.Err() != nil {
 		t.Fatal(p.Err())
 	}

@@ -130,7 +130,15 @@ func (p *Policy) Stage(repo string) string {
 	}
 	s, listed := p.repos[repo]
 	if !listed {
-		return "internal"
+		for name, stage := range p.repos {
+			if strings.EqualFold(name, repo) {
+				s, listed = stage, true
+				break
+			}
+		}
+		if !listed {
+			return "internal"
+		}
 	}
 	if s == "" {
 		return "live"
