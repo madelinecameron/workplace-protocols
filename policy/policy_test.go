@@ -26,6 +26,21 @@ type Cases struct {
 	} `json:"cases"`
 }
 
+func TestMissingInventory(t *testing.T) {
+	root := t.TempDir()
+	file := filepath.Join(root, policy.File)
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte("actions: {}\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	p := policy.Load(root)
+	if p.Err() == nil || p.Stage("someone/unlisted") != "live" {
+		t.Fatal("missing inventory must not grant internal authority")
+	}
+}
+
 func loadCases(t *testing.T) Cases {
 	t.Helper()
 	data, err := os.ReadFile("testdata/cases.json")
