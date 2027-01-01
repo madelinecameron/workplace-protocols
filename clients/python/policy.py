@@ -78,7 +78,9 @@ class Policy:
             actions = doc["actions"]
             if not isinstance(actions, dict) or not all(isinstance(a, dict) for a in actions.values()):
                 raise ValueError("no actions mapping")
-            self._repos = {r: (v or {}).get("stage") or "live" for r, v in (doc.get("repos") or {}).items()}
+            if not isinstance(doc.get("repos"), dict):
+                raise ValueError("no repos mapping")
+            self._repos = {r: (v or {}).get("stage") or "live" for r, v in doc["repos"].items()}
             self._actions = actions
             self._protected = doc.get("protected") or []
         except (OSError, yaml.YAMLError, TypeError, KeyError, ValueError) as e:

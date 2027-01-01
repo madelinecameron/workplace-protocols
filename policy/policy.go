@@ -99,6 +99,9 @@ func (p *Policy) read(path string) error {
 	if err := yaml.Unmarshal(data, &doc); err != nil {
 		return err
 	}
+	if doc.Repos == nil {
+		return errors.New("no repos mapping")
+	}
 	if doc.Actions.Kind != yaml.MappingNode {
 		return errors.New("no actions mapping")
 	}

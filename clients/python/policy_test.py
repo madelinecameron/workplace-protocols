@@ -1,4 +1,5 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -30,6 +31,15 @@ class PolicyTest(unittest.TestCase):
 
     def test_stage_without_policy(self):
         self.assertEqual(policy.Policy(TESTDATA / "missing").stage("someone/unlisted"), "live")
+
+    def test_missing_inventory(self):
+        with tempfile.TemporaryDirectory() as root:
+            file = Path(root) / policy.FILE
+            file.parent.mkdir()
+            file.write_text("actions: {}\n")
+            reader = policy.Policy(root)
+            self.assertIsNotNone(reader.err)
+            self.assertEqual(reader.stage("someone/unlisted"), "live")
 
     def test_repos(self):
         repos = policy.Policy(TESTDATA / "registry").repos()
